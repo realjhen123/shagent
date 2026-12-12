@@ -48,12 +48,13 @@ void* tool_bash_exec(void* arg) {
 		return NULL;
 	}
 	int status = pclose(fp);
+	/*
 	if (exit_code != NULL) {
 		if (status != -1 && WIFEXITED(status))
 			*exit_code = WEXITSTATUS(status);
 		else
 			*exit_code = -1;
-	}
+	}*/
 	return out;
 #endif
 }
