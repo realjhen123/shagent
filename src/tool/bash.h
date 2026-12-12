@@ -5,7 +5,7 @@ void* tool_bash_exec(void* arg) {
 	char* s = malloc(64);
 	s = "here some file";
 	return s;
-#elif
+#else
 	buffer* buf = arg;
 	json_object* command = json_tokener_parse(buf->data);
 	char* cmd = json_object_get_string(json_object_object_get(command, "command"));
