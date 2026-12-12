@@ -7,6 +7,6 @@
 #include <curl/curl.h>
 #include <json-c/json.h>
 
+#include "buffer.h"
 int main() {
-
 }
