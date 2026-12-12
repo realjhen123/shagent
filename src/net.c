@@ -133,7 +133,7 @@ int sse_parse(void* c, void* userp) {
 		if (llm_response->done_reasoning == 0) {
 			fputc('\n', stdout);
 		}
-		fputs("\033[1m", stdout);
+		fputs("\033[0m", stdout);
 		fflush(stdout);
 		llm_response->done_reasoning = 1;
 		s = json_object_get_string(content);
@@ -151,7 +151,7 @@ int sse_parse(void* c, void* userp) {
 	else if (reasoning) {
 		fputs("\033[2m\033[3m", stdout);
 		fflush(stdout);
-		llm_response->done_reasoning = 1;
+		llm_response->done_reasoning = 0;
 		s = json_object_get_string(reasoning);
 		
 		if (!s) {
