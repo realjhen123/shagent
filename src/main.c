@@ -18,13 +18,14 @@ int main() {
 	json_object* root_ctx = ctx_init(1);
 	ctx_reg_tool(root_ctx, *tool_list[bash]);
 	ctx_append_messages(root_ctx, "system", "you are a helpful assistant.answer in Chinese");
-	ctx_append_messages(root_ctx, "user", "using bash run ls");
+	ctx_append_messages(root_ctx, "user", "hello");
 	sse_t* sse = malloc(sizeof(sse_t));
 	if (!sse)
 		return 1;
 	llm_response_t *llm_response = malloc(sizeof(llm_response_t));
 	if (!llm_response)
 		return 1;
+	llm_response->hastoolcall = 1;
 	llm_response->content = NULL;
 	buffer_init(&llm_response->content, 4096);
 	llm_response->reasoning = NULL;
@@ -38,6 +39,6 @@ int main() {
 	sse->func = sse_parse;
 	sse->func_userp = llm_response;
 	chat(root_ctx, sse);
-	fwrite(llm_response->toolcall.para->data, 1, llm_response->toolcall.para->len, stdout);
+//	fwrite(llm_response->toolcall.para->data, 1, llm_response->toolcall.para->len, stdout);
 	return 0;
 }
