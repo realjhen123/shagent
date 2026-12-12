@@ -203,7 +203,7 @@ int sse_parse(void* c, void* userp) {
 		}
 	//	tool_call_print(llm_response->toolcall);
 	}
-
+	fflush(stdout);
 	json_object_put(root);
 	return 0;
 }
