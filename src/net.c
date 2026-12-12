@@ -168,7 +168,7 @@ int sse_parse(buffer* buf, void* userp) {
 				return 0;
 			}
 			for (int i = 0; i < llm_response->n_toollist; i++) {
-				if (llm_response->toollist[i]->name == name) {
+				if (!strcmp(llm_response->toollist[i]->name,name)) {
 					llm_response->toolcall.id = i;
 					break;
 				}
