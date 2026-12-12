@@ -30,6 +30,6 @@ typedef struct llm_response_t {
 	int hastoolcall;
 }llm_response_t;
 size_t callback_sse(char* contents, size_t size, size_t nmemb, void* userp);
-int sse_parse(buffer* buf, void* userp);
+int sse_parse(void* c, void* userp);
 int chat(json_object* context, sse_t* sse);
 void tool_call_print(tool_call_t t);
