@@ -101,7 +101,8 @@ size_t callback_sse(char* contents, size_t size, size_t nmemb, void* userp) {
 
 	return srctotal;
 }
-int sse_parse(buffer* buf, void* userp) {
+int sse_parse(void* c, void* userp) {
+	buffer* buf = c;
 	llm_response_t* llm_response = userp;
 	if (!userp)
 		return 70;
