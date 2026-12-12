@@ -6,8 +6,8 @@ void* tool_bash_exec(void* arg) {
 	s = "here some file";
 	return s;
 #else
-	buffer* buf = arg;
-	json_object* command = json_tokener_parse(buf->data);
+	buffer* buf_ = arg;
+	json_object* command = json_tokener_parse(buf_->data);
 	char* cmd = json_object_get_string(json_object_object_get(command, "command"));
 	if (cmd == NULL) {
 		errno = EINVAL;
