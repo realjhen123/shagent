@@ -23,6 +23,8 @@ typedef struct llm_response_t {
 	// normal content
 	buffer* content;
 	buffer* reasoning;
+	//finish reasoning
+	int done_reasoning;
 	// tool call
 	tool_call_t toolcall;
 	tool_t** toollist;

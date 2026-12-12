@@ -130,6 +130,12 @@ int sse_parse(void* c, void* userp) {
 	json_object* reasoning = json_object_object_get(delta, "reasoning_content");
 	json_object* tool_calls = json_object_object_get(delta, "tool_calls");
 	if (content) {
+		if (llm_response->done_reasoning == 0) {
+			fputc('\n', stdout);
+		}
+		fputs("\033[1m", stdout);
+		fflush(stdout);
+		llm_response->done_reasoning = 1;
 		s = json_object_get_string(content);
 		if (!s) {
 			json_object_put(root);
@@ -143,6 +149,9 @@ int sse_parse(void* c, void* userp) {
 		}
 	}
 	else if (reasoning) {
+		fputs("\033[2m\033[3m", stdout);
+		fflush(stdout);
+		llm_response->done_reasoning = 1;
 		s = json_object_get_string(reasoning);
 		
 		if (!s) {

@@ -1,4 +1,3 @@
-#define DEV_MODE
 #include "config.h"
 #include <stdio.h>
 #include <stddef.h>
@@ -40,6 +39,7 @@ int main() {
 	sse->func_userp = llm_response;
 	llm_response->toollist = tool_list;
 	llm_response->n_toollist = 1;
+	llm_response->done_reasoning = 0;
 	do {
 		char input_str[512];
 		if (llm_response->hastoolcall == 0) {
@@ -67,6 +67,7 @@ int main() {
 		free(llm_response->toolcall.callid);
 		llm_response->toolcall.callid = NULL;
 		chat(root_ctx, sse);
+		llm_response->done_reasoning = 0;
 		if (llm_response->hastoolcall == 1) {
 			if (1) {
 				char* tool_r = tool_list[llm_response->toolcall.id]
