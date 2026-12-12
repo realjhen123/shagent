@@ -9,10 +9,6 @@ void* tool_bash_exec(void* arg) {
 	buffer* buf_ = arg;
 	json_object* command = json_tokener_parse(buf_->data);
 	char* cmd = json_object_get_string(json_object_object_get(command, "command"));
-	if (cmd == NULL) {
-		errno = EINVAL;
-		return NULL;
-	}
 	FILE* fp = popen(cmd, "r");
 	if (fp == NULL)
 		return NULL;
