@@ -157,7 +157,7 @@ int sse_parse(buffer* buf, void* userp) {
 		}
 	}
 	else if (tool_calls) {
-		llm_response->hastoolcall = 0;
+		llm_response->hastoolcall = 1;
 		json_object* tc0 = json_object_array_get_idx(tool_calls, 0);
 		json_object* fc = tc0 ? json_object_object_get(tc0, "function") : NULL;
 		json_object* tid = tc0 ? json_object_object_get(tc0, "id") : NULL;
@@ -194,7 +194,7 @@ int sse_parse(buffer* buf, void* userp) {
 				json_object_put(root);
 				return 0;
 			}
-			llm_response->toolcall.callid = malloc(strlen(s));
+			llm_response->toolcall.callid = malloc(strlen(s) + 1);
 			if (!llm_response->toolcall.callid) {
 				json_object_put(root);
 				return 0;

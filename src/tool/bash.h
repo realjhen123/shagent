@@ -1,6 +1,10 @@
 #pragma once
 void* tool_bash_exec(void* arg) {
-	return "ok";
+	buffer* buf = arg;
+	fwrite(buf->data, 1, buf->len, stdout);
+	char* s = malloc(64);
+	s = "abc";
+	return s;
 }
 tool_t* tool_bash_reg() {
 	tool_t* bash = malloc(sizeof(tool_t));

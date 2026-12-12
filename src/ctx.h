@@ -18,3 +18,4 @@ int ctx_append_tool_result(
 	const char* content
 );
 int ctx_reg_tool(json_object* root_ctx, tool_t tool);
+json_object* ctx_make_tools_call(char* id, char* name, char* arguments);

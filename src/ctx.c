@@ -34,7 +34,16 @@ int ctx_append_messages(
 	else 
 		return 1;
 }
-
+json_object* ctx_make_tools_call(char* id, char* name, char* arguments) {
+	json_object* tool_calls = json_object_new_object();
+	json_object_object_add(tool_calls, "id", json_object_new_string(id));
+	json_object_object_add(tool_calls, "type", json_object_new_string("function"));
+	json_object* func = json_object_new_object();
+	json_object_object_add(tool_calls, "function", func);
+	json_object_object_add(func, "name", json_object_new_string(name));
+	json_object_object_add(func, "arguments", json_object_new_string(arguments));
+	return tool_calls;
+}
 int ctx_append_tools_call(
 	json_object* root_ctx,
 	const char* reasoning_content,
@@ -50,14 +59,18 @@ int ctx_append_tools_call(
 	if (e)
 		goto clean_ctx_append_tools_call;
 	json_object* tool_calls_array = json_object_object_get(message, "tool_calls");
-	e |= json_object_array_add(tool_calls_array, tool_call_para); 
+	json_object* new_tool_para = NULL;
+	e |= json_object_deep_copy(tool_call_para, &new_tool_para, NULL);
+	e |= json_object_array_add(tool_calls_array, new_tool_para);
+	
 	if (e)
 		goto clean_ctx_append_tools_call;
-	return 0;
+	if (json_object_array_add(json_object_object_get(root_ctx, "messages"), message) == 0)
+		return 0;
 
 clean_ctx_append_tools_call:
 	json_object_put(message);
-	return 1;
+	return e;
 
 }
 
@@ -69,13 +82,15 @@ int ctx_append_tool_result(
 	int e = 0;
 	json_object* message = json_object_new_object();
 	e |= json_object_object_add(message, "role", json_object_new_string("tool"));
-	e |= json_object_object_add(message, "content", json_object_new_null());
-	e |= json_object_object_add(message, "tool_call_id", json_object_new_string(content));
+	e |= json_object_object_add(message, "content", json_object_new_string(content));
+	e |= json_object_object_add(message, "tool_call_id", json_object_new_string(tool_call_id));
 	if (e) {
 		json_object_put(message);
-		return 1;
+		return e;
 	}
-	return 0;
+	if (json_object_array_add(json_object_object_get(root_ctx, "messages"), message) == 0)
+		return 0;
+	return e;
 }
 
 int ctx_reg_tool(json_object* root_ctx, tool_t tool) {
