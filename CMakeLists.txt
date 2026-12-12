@@ -7,7 +7,7 @@ project(ctx VERSION 1.0.0 LANGUAGES C)
 find_package(CURL REQUIRED)
 find_package(json-c REQUIRED)
 find_package(Threads REQUIRED)
-find_package(libuv REQUIRED)
+#find_package(libuv REQUIRED)
 
 add_library(buffer "src/buffer.c")
 
@@ -19,6 +19,7 @@ target_link_libraries(ctx json-c::json-c)
 
 add_executable(shagent "src/main.c")
 target_link_libraries(shagent CURL::libcurl json-c::json-c Threads::Threads
-    $<IF:$<TARGET_EXISTS:libuv::uv_a>,libuv::uv_a,libuv::uv> buffer ctx net
+#   $<IF:$<TARGET_EXISTS:libuv::uv_a>,libuv::uv_a,libuv::uv>
+    buffer ctx net
 )
 
