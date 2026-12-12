@@ -6,6 +6,7 @@ json_object* ctx_init(int stream) {
 		goto clean_root_ctx;
 	int e = 0;
 	e |= json_object_object_add(root_ctx, "messages", json_object_new_array());
+	e |= json_object_object_add(root_ctx, "tools", json_object_new_array());
 	e |= json_object_object_add(root_ctx, "stream", json_object_new_boolean(stream));
 	if (!e)
 		return root_ctx;
@@ -75,4 +76,9 @@ int ctx_append_tool_result(
 		return 1;
 	}
 	return 0;
+}
+
+int ctx_reg_tool(json_object* root_ctx, tool_t tool) {
+	json_object* tools = json_object_object_get(root_ctx, "tools");
+	return json_object_array_add(tools, tool.tool);
 }

@@ -1,0 +1,17 @@
+#pragma once
+typedef enum tool_name_id {
+	bash
+}tool_name_id;
+
+typedef struct tool_t {
+	json_object* tool;
+	tool_name_id id;
+	char* name;
+	void* (*run)(void*);
+}tool_t;
+
+typedef struct tool_call_t {
+	tool_name_id id;
+	char* callid;
+	buffer* para;
+}tool_call_t;

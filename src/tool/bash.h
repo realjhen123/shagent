@@ -1,8 +1,9 @@
+#pragma once
 void* tool_bash_exec(void* arg) {
 	return "ok";
 }
-struct tool_def* tool_bash_reg() {
-	struct tool_def* bash = malloc(sizeof(struct tool_def));
+tool_t* tool_bash_reg() {
+	tool_t* bash = malloc(sizeof(tool_t));
 	if (!bash)
 		return NULL;
 	bash->id = (enum tool_name_id)bash;
@@ -18,4 +19,3 @@ struct tool_def* tool_bash_reg() {
 }}");
 	return bash;
 }
-struct tool_def* tool_bash;

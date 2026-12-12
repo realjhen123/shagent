@@ -1,5 +1,6 @@
 #pragma once
 #include "buffer.h"
+#include "tool.h"
 #include <curl/curl.h>
 #include <json-c/json.h>
 //buf & buf_free will malloc on callback_sse
@@ -18,6 +19,13 @@ typedef struct sse_t {
 	int (*func)(void*, void*);
 	void* func_userp;
 }sse_t;
+typedef struct llm_response_t {
+	// normal content
+	buffer* content;
+	buffer* reasoning;
+	// tool call
+	tool_call_t toolcall;
+}llm_response_t;
 size_t callback_sse(char* contents, size_t size, size_t nmemb, void* userp);
 int sse_parse(buffer* buf, void* userp);
 int chat(json_object* context, sse_t* sse);

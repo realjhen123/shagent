@@ -96,6 +96,9 @@ size_t callback_sse(char* contents, size_t size, size_t nmemb, void* userp) {
 	return srctotal;
 }
 int sse_parse(buffer* buf, void* userp) {
+	llm_response_t* llm_response = userp;
+	if (!userp)
+		return 70;
 	if (buf->len == 0)
 		return 10;
 	if (buf->len < 5 || memcmp(buf->data, "data:", 5) != 0)
@@ -110,27 +113,75 @@ int sse_parse(buffer* buf, void* userp) {
 	json_object* choices = json_object_object_get(root, "choices");
 	json_object* c0 = choices ? json_object_array_get_idx(choices, 0) : NULL;
 	json_object* delta = c0 ? json_object_object_get(c0, "delta") : NULL;
-	if (!delta)
+	if (!delta) {
+		json_object_put(root);
 		return 50;
+	}
 	const char* s = NULL;
 	json_object* content = json_object_object_get(delta, "content");
 	json_object* reasoning = json_object_object_get(delta, "reasoning_content");
 	json_object* tool_calls = json_object_object_get(delta, "tool_calls");
-	if (content)
+	if (content) {
 		s = json_object_get_string(content);
-	else if (reasoning)
+		if (!s) {
+			json_object_put(root);
+			return 0;
+		}
+		int e = buffer_append(llm_response->content, s, strlen(s), 1);
+		json_object_put(root);
+		if (e != buffer_succeed) {
+			json_object_put(root);
+			return 1000 + e;
+		}
+	}
+	else if (reasoning) {
 		s = json_object_get_string(reasoning);
-	else if (tool_calls)
-		s = json_object_get_string(tool_calls);
-	if (!s)
-		return 0;
-	fprintf(stdout, "%s", s);
-	int e = buffer_append(userp, s, strlen(s),1);
-	if (e != buffer_succeed)
-		return 1000 + e;
-	
-	return 0;
+		if (!s) {
+			json_object_put(root);
+			return 0;
+		}
+		int e = buffer_append(llm_response->reasoning, s, strlen(s), 1);
+		json_object_put(root);
+		if (e != buffer_succeed) {
+			json_object_put(root);
+			return 1000 + e;
+		}
+	}
+	else if (tool_calls) {
+		json_object* tc0 = json_object_array_get_idx(tool_calls, 0);
+		json_object* fc = tc0 ? json_object_object_get(tc0, "function") : NULL;
+		json_object* tid = tc0 ? json_object_object_get(tc0, "id") : NULL;
+		json_object* farg = fc ? json_object_object_get(fc, "arguments") : NULL;
+		if (json_object_get_type(farg) == json_type_string) {
+			s = json_object_get_string(farg);
+			if (!s) {
+				json_object_put(root);
+				return 0;
+			}
+			int e = buffer_append(llm_response->toolcall.para, s, strlen(s), 1);
+			if (e != buffer_succeed) {
+				json_object_put(root);
+				return 1000 + e;
+			}
+		}
+		if (json_object_get_type(tid) == json_type_string) {
+			s = json_object_get_string(tid);
+			if (!s) {
+				json_object_put(root);
+				return 0;
+			}
+			llm_response->toolcall.callid = malloc(strlen(s) + 1);
+			if (!llm_response->toolcall.callid) {
+				json_object_put(root);
+				return 0;
+			}
+			memcpy(llm_response->toolcall.callid, s, strlen(s));
+		}
+	}
+	fprintf(stdout, "%s\n", buf->data);
 
+	json_object_put(root);
+	return 0;
 }
 int chat(json_object* context, sse_t* sse) {
 	CURL* curl_ = curl_easy_init();

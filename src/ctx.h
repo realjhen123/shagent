@@ -1,5 +1,6 @@
 #pragma once
 #include <json-c/json.h>
+#include "tool.h"
 json_object* ctx_init(int stream);
 int ctx_append_messages(
 	json_object* root_ctx,
@@ -16,3 +17,4 @@ int ctx_append_tool_result(
 	char* tool_call_id,
 	const char* content
 );
+int ctx_reg_tool(json_object* root_ctx, tool_t tool);
