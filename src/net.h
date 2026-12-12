@@ -25,6 +25,8 @@ typedef struct llm_response_t {
 	buffer* reasoning;
 	// tool call
 	tool_call_t toolcall;
+	tool_t** toollist;
+	size_t n_toollist;
 }llm_response_t;
 size_t callback_sse(char* contents, size_t size, size_t nmemb, void* userp);
 int sse_parse(buffer* buf, void* userp);

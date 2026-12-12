@@ -1,4 +1,6 @@
 #pragma once
+#include "buffer.h"
+#include <json-c/json.h>
 typedef enum tool_name_id {
 	bash
 }tool_name_id;
@@ -15,3 +17,4 @@ typedef struct tool_call_t {
 	char* callid;
 	buffer* para;
 }tool_call_t;
+

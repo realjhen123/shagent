@@ -1,4 +1,9 @@
 #include "net.h"
+void tool_call_print(tool_call_t t) {
+	fprintf(stdout, "\n\n[tool call]tool id:%d\n", t.id);
+	fprintf(stdout, "[tool call]tool call id:%s\n", t.callid);
+	fprintf(stdout, "[tool call]para: %s\n", t.para->data);
+}
 size_t callback_sse(char* contents, size_t size, size_t nmemb, void* userp) {
 	const size_t srctotal = size * nmemb;
 	sse_t* sse = userp;
@@ -105,7 +110,7 @@ int sse_parse(buffer* buf, void* userp) {
 		return 20;
 	char* json_begin = memchr(buf->data, '{', buf->len);
 	if (!json_begin)
-		return 30;
+		return 0;
 	json_object* root = json_tokener_parse(json_begin);
 	if (!root)
 		return 40;
@@ -127,6 +132,7 @@ int sse_parse(buffer* buf, void* userp) {
 			json_object_put(root);
 			return 0;
 		}
+		fprintf(stdout, "%s", s);
 		int e = buffer_append(llm_response->content, s, strlen(s), 1);
 		json_object_put(root);
 		if (e != buffer_succeed) {
@@ -136,10 +142,12 @@ int sse_parse(buffer* buf, void* userp) {
 	}
 	else if (reasoning) {
 		s = json_object_get_string(reasoning);
+		
 		if (!s) {
 			json_object_put(root);
 			return 0;
 		}
+		fprintf(stdout, "%s", s);
 		int e = buffer_append(llm_response->reasoning, s, strlen(s), 1);
 		json_object_put(root);
 		if (e != buffer_succeed) {
@@ -152,6 +160,20 @@ int sse_parse(buffer* buf, void* userp) {
 		json_object* fc = tc0 ? json_object_object_get(tc0, "function") : NULL;
 		json_object* tid = tc0 ? json_object_object_get(tc0, "id") : NULL;
 		json_object* farg = fc ? json_object_object_get(fc, "arguments") : NULL;
+		json_object* fname = fc ? json_object_object_get(fc, "name") : NULL;
+		if (json_object_get_type(fname) == json_type_string) {
+			const char* name = json_object_get_string(fname);
+			if (!name) {
+				json_object_put(root);
+				return 0;
+			}
+			for (int i = 0; i < llm_response->n_toollist; i++) {
+				if (llm_response->toollist[i]->name == name) {
+					llm_response->toolcall.id = i;
+					break;
+				}
+			}
+		}
 		if (json_object_get_type(farg) == json_type_string) {
 			s = json_object_get_string(farg);
 			if (!s) {
@@ -170,15 +192,15 @@ int sse_parse(buffer* buf, void* userp) {
 				json_object_put(root);
 				return 0;
 			}
-			llm_response->toolcall.callid = malloc(strlen(s) + 1);
+			llm_response->toolcall.callid = malloc(strlen(s));
 			if (!llm_response->toolcall.callid) {
 				json_object_put(root);
 				return 0;
 			}
 			memcpy(llm_response->toolcall.callid, s, strlen(s));
 		}
+		tool_call_print(llm_response->toolcall);
 	}
-	fprintf(stdout, "%s\n", buf->data);
 
 	json_object_put(root);
 	return 0;

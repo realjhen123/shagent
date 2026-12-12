@@ -19,19 +19,24 @@ int main() {
 	ctx_reg_tool(root_ctx, *tool_list[bash]);
 	ctx_append_messages(root_ctx, "system", "you are a helpful assistant.answer in Chinese");
 	ctx_append_messages(root_ctx, "user", "run ls");
-	buffer* res = NULL;
-	int e = buffer_init(&res, 4096);
-	if (e != buffer_succeed) {
-		fprintf(stdout, "%d", e);
-		return 1;
-	}
 	sse_t* sse = malloc(sizeof(sse_t));
 	if (!sse)
 		return 1;
+	llm_response_t *llm_response = malloc(sizeof(llm_response_t));
+	if (!llm_response)
+		return 1;
+	llm_response->content = NULL;
+	buffer_init(&llm_response->content, 4096);
+	llm_response->reasoning = NULL;
+	buffer_init(&llm_response->reasoning, 4096);
+	llm_response->toolcall.para = NULL;
+	buffer_init(&llm_response->toolcall.para, 4096);
+	llm_response->toollist = tool_list;
+	llm_response->n_toollist = 1;
 	sse->buf = NULL;
 	sse->buf_free = NULL;
 	sse->func = sse_parse;
-	sse->func_userp = res;
+	sse->func_userp = llm_response;
 	chat(root_ctx, sse);
 //	fwrite(res->data, 1, res->len, stdout);
 	return 0;
