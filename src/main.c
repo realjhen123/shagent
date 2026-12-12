@@ -8,5 +8,26 @@
 #include <json-c/json.h>
 
 #include "buffer.h"
+#include "ctx.h"
+#include "net.h"
 int main() {
+	json_object* root_ctx = ctx_init(1);
+	ctx_append_messages(root_ctx, "system", "you are a helpful assistant");
+	ctx_append_messages(root_ctx, "user", "who are you?");
+	buffer* res = NULL;
+	int e = buffer_init(&res, 4096);
+	if (e != buffer_succeed) {
+		fprintf(stdout, "%d", e);
+		return 1;
+	}
+	sse_t* sse = malloc(sizeof(sse_t));
+	if (!sse)
+		return 1;
+	sse->buf = NULL;
+	sse->buf_free = NULL;
+	sse->func = sse_parse;
+	sse->func_userp = res;
+	chat(root_ctx, sse);
+	fwrite(res->data, 1, res->len, stdout);
+	return 0;
 }

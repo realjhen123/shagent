@@ -14,10 +14,10 @@ buffer_err_t buffer_init(buffer** out, size_t buffer_size) {
 	buf->len = 0;
 	buf->cap = buffer_size;
 	*out = buf;
-	return buffer_object_build_succeed;
+	return buffer_succeed;
 }
 
-void buffer_destroy(buffer* buf) {
+void buffer_free(buffer* buf) {
 	if (!buf) return;
 	free(buf->data);
 	free(buf);
@@ -25,8 +25,10 @@ void buffer_destroy(buffer* buf) {
 
 buffer_err_t buffer_append(buffer* buf, void* data,
 	size_t size, int end_zero) {
-	if (!buf || !buf->data)
+	if (!buf)
 		return buffer_null_pointer;
+	if (!buf || !buf->data)
+		return buffer_data_null_pointer;
 	
 	if (buf->len + size + 1 > buf->cap) {
 		size_t newcap = buf->cap != 0 ? buf->cap : 4096;
@@ -44,11 +46,21 @@ buffer_err_t buffer_append(buffer* buf, void* data,
 	buf->len += size;
 	if (end_zero != 0)
 		*(buf->data + buf->len) = '\0';
-	return 0;
+	return buffer_succeed;
 }
 
 void buffer_swap(buffer* buf1, buffer* buf2) {
 	buffer tmp = *buf1;
 	*buf1 = *buf2;
 	*buf2 = tmp;
+}
+
+void buffer_debug_print(const char* msg, buffer* p,const char* file, int line) {
+	fputs("\n===============", stdout);
+	fputs(msg, stdout);
+	fputs("===============", stdout);
+	fprintf(stdout, "\n%s %d\nBUFFER_DEBUGER_DATA:\n\n", file, line);
+	fwrite(p->data, 1, p->len, stdout);
+	fprintf(stdout, "\n\nLEN:%lld\tCAP:%lld", p->len, p->cap);
+	fputs("\n========END=======", stdout);
 }
