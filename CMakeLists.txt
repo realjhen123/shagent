@@ -7,7 +7,7 @@ find_package(CURL REQUIRED)
 find_package(json-c REQUIRED)
 find_package(Threads REQUIRED)
 find_package(libuv REQUIRED)
-add_executable(shagent "src/test/restest.c" "src/main.c")
+add_executable(shagent "src/main.c")
 target_link_libraries(shagent CURL::libcurl json-c::json-c Threads::Threads
     $<IF:$<TARGET_EXISTS:libuv::uv_a>,libuv::uv_a,libuv::uv>
 )
