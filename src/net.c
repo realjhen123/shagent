@@ -1,4 +1,5 @@
 #include "net.h"
+#include "config.h"
 void tool_call_print(tool_call_t t) {
 	fprintf(stdout, "\n\n[tool call]tool id:%d\n", t.id);
 	fprintf(stdout, "[tool call]tool call id:%s\n", t.callid);
@@ -209,7 +210,7 @@ int sse_parse(void* c, void* userp) {
 }
 int chat(json_object* context, sse_t* sse) {
 	CURL* curl_ = curl_easy_init();
-	curl_easy_setopt(curl_, CURLOPT_URL, "http://127.0.0.1:9931/v1/chat/completions");
+	curl_easy_setopt(curl_, CURLOPT_URL, OPENAI_API_ROUTE);
 	curl_easy_setopt(curl_, CURLOPT_POST, 1L);
 	curl_easy_setopt(curl_, CURLOPT_POSTFIELDS, json_object_to_json_string(context));
 	curl_easy_setopt(curl_, CURLOPT_POSTFIELDSIZE, strlen(json_object_to_json_string(context)));
