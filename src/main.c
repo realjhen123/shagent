@@ -38,6 +38,6 @@ int main() {
 	sse->func = sse_parse;
 	sse->func_userp = llm_response;
 	chat(root_ctx, sse);
-//	fwrite(res->data, 1, res->len, stdout);
+	fwrite(llm_response->toolcall.para->data, 1, llm_response->toolcall.para->len, stdout);
 	return 0;
 }

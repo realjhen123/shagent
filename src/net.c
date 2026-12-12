@@ -123,7 +123,7 @@ int sse_parse(buffer* buf, void* userp) {
 		json_object_put(root);
 		return 50;
 	}
-	const char* s = NULL;
+	char* s = NULL;
 	json_object* content = json_object_object_get(delta, "content");
 	json_object* reasoning = json_object_object_get(delta, "reasoning_content");
 	json_object* tool_calls = json_object_object_get(delta, "tool_calls");
@@ -201,7 +201,7 @@ int sse_parse(buffer* buf, void* userp) {
 			memcpy(llm_response->toolcall.callid, s, strlen(s));
 			llm_response->toolcall.callid[strlen(s)] = '\0';
 		}
-		tool_call_print(llm_response->toolcall);
+	//	tool_call_print(llm_response->toolcall);
 	}
 
 	json_object_put(root);
