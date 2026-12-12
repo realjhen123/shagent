@@ -1,10 +1,61 @@
 #pragma once
 void* tool_bash_exec(void* arg) {
+#ifdef DEV_MODE
 	buffer* buf = arg;
-	fwrite(buf->data, 1, buf->len, stdout);
 	char* s = malloc(64);
-	s = "abc";
+	s = "here some file";
 	return s;
+#elif
+	buffer* buf = arg;
+	json_object* command = json_tokener_parse(buf->data);
+	char* cmd = json_object_get_string(json_object_object_get(command, "command"));
+	if (cmd == NULL) {
+		errno = EINVAL;
+		return NULL;
+	}
+	FILE* fp = popen(cmd, "r");
+	if (fp == NULL)
+		return NULL;
+	size_t cap = 4096;
+	size_t len = 0;
+	char* out = malloc(cap);
+	if (out == NULL) {
+		pclose(fp);
+		return NULL;
+	}
+	out[0] = '\0';
+	char buf[4096];
+	while (fgets(buf, sizeof(buf), fp) != NULL) {
+		size_t n = strlen(buf);
+		if (len + n + 1 > cap) {
+			while (len + n + 1 > cap)
+				cap *= 2;
+			char* tmp = realloc(out, cap);
+			if (tmp == NULL) {
+				free(out);
+				pclose(fp);
+				return NULL;
+			}
+			out = tmp;
+		}
+		memcpy(out + len, buf, n);
+		len += n;
+		out[len] = '\0';
+	}
+	if (ferror(fp)) {
+		free(out);
+		pclose(fp);
+		return NULL;
+	}
+	int status = pclose(fp);
+	if (exit_code != NULL) {
+		if (status != -1 && WIFEXITED(status))
+			*exit_code = WEXITSTATUS(status);
+		else
+			*exit_code = -1;
+	}
+	return out;
+#endif
 }
 tool_t* tool_bash_reg() {
 	tool_t* bash = malloc(sizeof(tool_t));

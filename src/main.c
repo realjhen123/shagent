@@ -1,3 +1,4 @@
+#define DEV_MODE
 #include <stdio.h>
 #include <stddef.h>
 #include <string.h>
@@ -42,6 +43,16 @@ int main() {
 		char input_str[512];
 		if (llm_response->hastoolcall == 0) {
 			fgets(input_str, 256, stdin);
+			input_str[strcspn(input_str, "\r\n")] = '\0';
+			if (!strcmp(input_str, "/ctx")) {
+				fputs(json_object_to_json_string_ext(root_ctx, JSON_C_TO_STRING_COLOR | JSON_C_TO_STRING_PRETTY), stdout);
+				fputc('\n', stdout);
+				fflush(stdout);
+				continue;
+			}
+			else if (!strcmp(input_str, "/exit")) {
+				break;
+			}
 			ctx_append_messages(root_ctx, "user", input_str);
 		}
 		memset(llm_response->content->data, 0, llm_response->content->cap);
@@ -50,17 +61,17 @@ int main() {
 		llm_response->reasoning->len = 0;
 		memset(llm_response->toolcall.para->data, 0, llm_response->toolcall.para->cap);
 		llm_response->toolcall.para->len = 0;
-//		tool_call_print(llm_response->toolcall);
 		llm_response->hastoolcall = 0;
 		llm_response->toolcall.id = -1;
 		free(llm_response->toolcall.callid);
 		llm_response->toolcall.callid = NULL;
 		chat(root_ctx, sse);
 		if (llm_response->hastoolcall == 1) {
-//			fprintf(stdout, "%s", llm_response->toolcall.para->data);
 			if (1) {
 				char* tool_r = tool_list[llm_response->toolcall.id]
 					->run(llm_response->toolcall.para);
+				if (!tool_r)
+					return 0;
 				int e = ctx_append_tools_call(root_ctx, llm_response->reasoning->data
 					, ctx_make_tools_call(
 						llm_response->toolcall.callid,
