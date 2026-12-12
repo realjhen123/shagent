@@ -43,6 +43,8 @@ int main() {
 	do {
 		char input_str[512];
 		if (llm_response->hastoolcall == 0) {
+			fputc('\n', stdout);
+			fflush(stdout);
 			fgets(input_str, 256, stdin);
 			input_str[strcspn(input_str, "\r\n")] = '\0';
 			if (!strcmp(input_str, "/ctx")) {
