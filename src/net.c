@@ -136,7 +136,6 @@ int sse_parse(void* c, void* userp) {
 		}
 		fprintf(stdout, "%s", s);
 		int e = buffer_append(llm_response->content, s, strlen(s), 1);
-		json_object_put(root);
 		if (e != buffer_succeed) {
 			json_object_put(root);
 			return 1000 + e;
@@ -151,7 +150,6 @@ int sse_parse(void* c, void* userp) {
 		}
 		fprintf(stdout, "%s", s);
 		int e = buffer_append(llm_response->reasoning, s, strlen(s), 1);
-		json_object_put(root);
 		if (e != buffer_succeed) {
 			json_object_put(root);
 			return 1000 + e;
