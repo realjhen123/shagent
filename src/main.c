@@ -18,7 +18,7 @@ int main() {
 	json_object* root_ctx = ctx_init(1);
 	ctx_reg_tool(root_ctx, *tool_list[bash]);
 	ctx_append_messages(root_ctx, "system", "you are a helpful assistant.answer in Chinese");
-	ctx_append_messages(root_ctx, "user", "run ls");
+	ctx_append_messages(root_ctx, "user", "using bash run ls");
 	sse_t* sse = malloc(sizeof(sse_t));
 	if (!sse)
 		return 1;

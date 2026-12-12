@@ -2,7 +2,8 @@
 void tool_call_print(tool_call_t t) {
 	fprintf(stdout, "\n\n[tool call]tool id:%d\n", t.id);
 	fprintf(stdout, "[tool call]tool call id:%s\n", t.callid);
-	fprintf(stdout, "[tool call]para: %s\n", t.para->data);
+	fputs("[tool call]para:", stdout);
+	fwrite(t.para->data, 1, t.para->len, stdout);
 }
 size_t callback_sse(char* contents, size_t size, size_t nmemb, void* userp) {
 	const size_t srctotal = size * nmemb;
@@ -198,6 +199,7 @@ int sse_parse(buffer* buf, void* userp) {
 				return 0;
 			}
 			memcpy(llm_response->toolcall.callid, s, strlen(s));
+			llm_response->toolcall.callid[strlen(s)] = '\0';
 		}
 		tool_call_print(llm_response->toolcall);
 	}
