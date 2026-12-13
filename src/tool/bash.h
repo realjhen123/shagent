@@ -63,7 +63,7 @@ tool_t* tool_bash_reg() {
 	bash->run = tool_bash_exec;
 	bash->tool = json_tokener_parse("{\"type\":\"function\",\"function\":{\
 \"name\": \"bash\",\
-\"description\": \"bash tool for running bash command\",\
+\"description\": \"bash tool for running bash command, add 2&>1 on command for stderr\",\
 \"parameters\":{\
 \"type\":\"object\",\
 \"properties\":{\
