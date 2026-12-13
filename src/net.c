@@ -191,7 +191,7 @@ int sse_parse(void* c, void* userp) {
 		}
 	}
 	else if (reasoning) {
-		fputs("\033[2m\033[3m", stdout);
+		fputs("\033[2m\033[3m\033[24m", stdout);
 		fflush(stdout);
 		llm_response->done_reasoning = 0;
 		s = json_object_get_string(reasoning);
@@ -209,7 +209,7 @@ int sse_parse(void* c, void* userp) {
 	}
 	else if (tool_calls) {
 		llm_response->hastoolcall = 1;
-		fputc('.', stdout);
+		
 		json_object* tc0 = json_object_array_get_idx(tool_calls, 0);
 		json_object* fc = tc0 ? json_object_object_get(tc0, "function") : NULL;
 		json_object* tid = tc0 ? json_object_object_get(tc0, "id") : NULL;
@@ -253,6 +253,7 @@ int sse_parse(void* c, void* userp) {
 			memcpy(llm_response->toolcall.callid, s, strlen(s));
 			llm_response->toolcall.callid[strlen(s)] = '\0';
 		}
+		fprintf(stdout, "\033[4m%s", s);
 	//	tool_call_print(llm_response->toolcall);
 	}
 sse_clean:
