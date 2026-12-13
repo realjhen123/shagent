@@ -54,6 +54,7 @@ void* tool_bash_exec(void* arg) {
 	return out;
 #endif
 }
+// description by deepseek harness
 tool_t* tool_bash_reg() {
 	tool_t* bash = malloc(sizeof(tool_t));
 	if (!bash)
@@ -63,8 +64,15 @@ tool_t* tool_bash_reg() {
 	bash->run = tool_bash_exec;
 	bash->tool = json_tokener_parse("{\"type\":\"function\",\"function\":{\
 \"name\": \"bash\",\
-\"description\": \"bash tool for running bash command, add 2&>1 on command for stderr\",\
-\"parameters\":{\
+\"description\": \"\
+Run commands in a bash shell\
+* When invoking this tool, the contents of the \"command\" parameter does NOT need to be XML - escaped.\
+* Network access depends on the task environment.Prefer configured mirrors / proxies when they are available.\
+* State is persistent across command calls and discussions with the user.\
+* To inspect a particular line range of a file, e.g.lines 10 - 25, try 'sed -n 10,25p /path/to/the/file'.\
+* Please avoid commands that may produce a very large amount of output.\
+* Please run long lived commands in the background, e.g. 'sleep 10 &' or start a server in the background.\
+\",parameters\":{\
 \"type\":\"object\",\
 \"properties\":{\
 \"command\":{\"type\":\"string\",\"description\":\"the command that will execute\"}}}\
