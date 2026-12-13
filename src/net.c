@@ -234,6 +234,7 @@ int sse_parse(void* c, void* userp) {
 				ret = sse_parse_continue;
 				goto sse_clean;
 			}
+			fprintf(stdout, "\033[2m\033[3m\033[4m%s", s);
 			int e = buffer_append(llm_response->toolcall.para, s, strlen(s), 1);
 			if (e != buffer_succeed) {
 				ret = 1000 + e;
@@ -241,6 +242,7 @@ int sse_parse(void* c, void* userp) {
 			}
 		}
 		if (json_object_get_type(tid) == json_type_string) {
+			fputc('\n', stdout);
 			s = json_object_get_string(tid);
 			if (!s) {
 				goto sse_clean;
@@ -253,7 +255,6 @@ int sse_parse(void* c, void* userp) {
 			memcpy(llm_response->toolcall.callid, s, strlen(s));
 			llm_response->toolcall.callid[strlen(s)] = '\0';
 		}
-		fprintf(stdout, "\033[2m\033[3m\033[4m%s", s);
 	//	tool_call_print(llm_response->toolcall);
 	}
 sse_clean:
