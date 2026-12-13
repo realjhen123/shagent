@@ -72,6 +72,10 @@ Run commands in a bash shell\\n\
 * To inspect a particular line range of a file, e.g.lines 10 - 25, try 'sed -n 10,25p /path/to/the/file'.\\n\
 * Please avoid commands that may produce a very large amount of output.\\n\
 * Please run long lived commands in the background, e.g. 'sleep 10 &' or start a server in the background.\\n\
+* Parameter Command **MUST** only has **ONE** json.\n\
+Make at most one tool call per response;\
+if multiple steps are needed, call one tool and wait for its result before proceeding,\
+and never make parallel or batch tool calls.\
 \",\"parameters\":{\
 \"type\":\"object\",\
 \"properties\":{\

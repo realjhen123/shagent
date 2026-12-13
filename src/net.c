@@ -191,7 +191,7 @@ int sse_parse(void* c, void* userp) {
 		}
 	}
 	else if (reasoning) {
-		fputs("\033[2m\033[3m", stdout);
+		fputs("\033[2m\033[3m\033[24m", stdout);
 		fflush(stdout);
 		llm_response->done_reasoning = 0;
 		s = json_object_get_string(reasoning);
@@ -209,6 +209,7 @@ int sse_parse(void* c, void* userp) {
 	}
 	else if (tool_calls) {
 		llm_response->hastoolcall = 1;
+		
 		json_object* tc0 = json_object_array_get_idx(tool_calls, 0);
 		json_object* fc = tc0 ? json_object_object_get(tc0, "function") : NULL;
 		json_object* tid = tc0 ? json_object_object_get(tc0, "id") : NULL;
@@ -227,19 +228,8 @@ int sse_parse(void* c, void* userp) {
 				}
 			}
 		}
-		if (json_object_get_type(farg) == json_type_string) {
-			s = json_object_get_string(farg);
-			if (!s) {
-				ret = sse_parse_continue;
-				goto sse_clean;
-			}
-			int e = buffer_append(llm_response->toolcall.para, s, strlen(s), 1);
-			if (e != buffer_succeed) {
-				ret = 1000 + e;
-				goto sse_clean;
-			}
-		}
 		if (json_object_get_type(tid) == json_type_string) {
+			fputc('\n', stdout);
 			s = json_object_get_string(tid);
 			if (!s) {
 				goto sse_clean;
@@ -252,6 +242,20 @@ int sse_parse(void* c, void* userp) {
 			memcpy(llm_response->toolcall.callid, s, strlen(s));
 			llm_response->toolcall.callid[strlen(s)] = '\0';
 		}
+		if (json_object_get_type(farg) == json_type_string) {
+			s = json_object_get_string(farg);
+			if (!s) {
+				ret = sse_parse_continue;
+				goto sse_clean;
+			}
+			fprintf(stdout, "\033[2m\033[3m\033[4m%s", s);
+			int e = buffer_append(llm_response->toolcall.para, s, strlen(s), 1);
+			if (e != buffer_succeed) {
+				ret = 1000 + e;
+				goto sse_clean;
+			}
+		}
+		
 	//	tool_call_print(llm_response->toolcall);
 	}
 sse_clean:
@@ -268,7 +272,7 @@ int chat(json_object* context, sse_t* sse) {
 	curl_easy_setopt(curl_, CURLOPT_WRITEFUNCTION, callback_sse);
 	curl_easy_setopt(curl_, CURLOPT_WRITEDATA, sse);
 	CURLcode res = curl_easy_perform(curl_);
-
+	curl_easy_cleanup(curl_);
 	//json_object* receive = json_tokener_parse(buf->data);
 	//return json_object_to_json_string_ext(receive, JSON_C_TO_STRING_COLOR | JSON_C_TO_STRING_PRETTY);
 	return 0;
