@@ -1,0 +1,99 @@
+#include "ctx.h"
+
+json_object* ctx_init(int stream) {
+	json_object* root_ctx = json_object_new_object();
+	if (!root_ctx)
+		goto clean_root_ctx;
+	int e = 0;
+	e |= json_object_object_add(root_ctx, "messages", json_object_new_array());
+	e |= json_object_object_add(root_ctx, "tools", json_object_new_array());
+	e |= json_object_object_add(root_ctx, "stream", json_object_new_boolean(stream));
+	if (!e)
+		return root_ctx;
+clean_root_ctx:
+	json_object_put(root_ctx);
+	return NULL;
+}
+
+int ctx_append_messages(
+	json_object* root_ctx,
+	const char* role,
+	const char* content
+) {
+	int e = 0;
+	json_object* message = json_object_new_object();
+	e |= json_object_object_add(message, "role", json_object_new_string(role));
+	e |= json_object_object_add(message, "content", json_object_new_string(content));
+
+	if (e) {
+		json_object_put(message);
+		return 1;
+	}
+	if (json_object_array_add(json_object_object_get(root_ctx, "messages"), message) == 0)
+		return 0;
+	else 
+		return 1;
+}
+json_object* ctx_make_tools_call(char* id, char* name, char* arguments) {
+	json_object* tool_calls = json_object_new_object();
+	json_object_object_add(tool_calls, "id", json_object_new_string(id));
+	json_object_object_add(tool_calls, "type", json_object_new_string("function"));
+	json_object* func = json_object_new_object();
+	json_object_object_add(tool_calls, "function", func);
+	json_object_object_add(func, "name", json_object_new_string(name));
+	json_object_object_add(func, "arguments", json_object_new_string(arguments));
+	return tool_calls;
+}
+int ctx_append_tools_call(
+	json_object* root_ctx,
+	const char* reasoning_content,
+	json_object* tool_call_para,
+	char* tool_call_id
+) {
+	int e = 0;
+	json_object* message = json_object_new_object();
+	e |= json_object_object_add(message, "role", json_object_new_string("assistant"));
+	e |= json_object_object_add(message, "content", json_object_new_null());
+	e |= json_object_object_add(message, "reasoning_content", json_object_new_string(reasoning_content));
+	e |= json_object_object_add(message, "tool_calls", json_object_new_array());
+	if (e)
+		goto clean_ctx_append_tools_call;
+	json_object* tool_calls_array = json_object_object_get(message, "tool_calls");
+	json_object* new_tool_para = NULL;
+	e |= json_object_deep_copy(tool_call_para, &new_tool_para, NULL);
+	e |= json_object_array_add(tool_calls_array, new_tool_para);
+	
+	if (e)
+		goto clean_ctx_append_tools_call;
+	if (json_object_array_add(json_object_object_get(root_ctx, "messages"), message) == 0)
+		return 0;
+
+clean_ctx_append_tools_call:
+	json_object_put(message);
+	return e;
+
+}
+
+int ctx_append_tool_result(
+	json_object* root_ctx,
+	char* tool_call_id,
+	const char* content
+) {
+	int e = 0;
+	json_object* message = json_object_new_object();
+	e |= json_object_object_add(message, "role", json_object_new_string("tool"));
+	e |= json_object_object_add(message, "content", json_object_new_string(content));
+	e |= json_object_object_add(message, "tool_call_id", json_object_new_string(tool_call_id));
+	if (e) {
+		json_object_put(message);
+		return e;
+	}
+	if (json_object_array_add(json_object_object_get(root_ctx, "messages"), message) == 0)
+		return 0;
+	return e;
+}
+
+int ctx_reg_tool(json_object* root_ctx, tool_t tool) {
+	json_object* tools = json_object_object_get(root_ctx, "tools");
+	return json_object_array_add(tools, tool.tool);
+}
