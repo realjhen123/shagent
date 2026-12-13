@@ -20,7 +20,10 @@ int main() {
 	tool_list[bash] = tool_bash_reg();
 	json_object* root_ctx = ctx_init(1);
 	ctx_reg_tool(root_ctx, *tool_list[bash]);
-	ctx_append_messages(root_ctx, "system", "you are a helpful assistant.");
+	ctx_append_messages(root_ctx, "system", "you are a helpful assistant.\
+Make at most one tool call per response;\
+ if multiple steps are needed, call one tool and wait for its result before proceeding,\
+ and never make parallel or batch tool calls.");
 	sse_t* sse = malloc(sizeof(sse_t));
 	if (!sse)
 		return 1;
