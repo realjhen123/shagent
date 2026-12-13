@@ -8,13 +8,13 @@ void tool_call_print(tool_call_t t) {
 }
 void llm_response_timings_debug(llm_response_timings_t t) {
 	fprintf(stdout, "\nllm_response_timings\n");
-	fprintf(stdout, "cache_n:\t%d\n", t.cache_n);
-	fprintf(stdout, "prompt_n:\t%d\n", t.prompt_n);
-	fprintf(stdout, "prompt_ms:\t%.2f\n", t.prompt_ms);
+	fprintf(stdout, "cache_n:\t\t%d\n", t.cache_n);
+	fprintf(stdout, "prompt_n:\t\t%d\n", t.prompt_n);
+	fprintf(stdout, "prompt_ms:\t\t%.2f\n", t.prompt_ms);
 	fprintf(stdout, "prompt_per_token_ms:\t%.2f\n", t.prompt_per_token_ms);
 	fprintf(stdout, "prompt_per_second:\t%.2f\n", t.prompt_per_second);
-	fprintf(stdout, "predicted_n:\t%d\n", t.predicted_n);
-	fprintf(stdout, "predicted_ms:\t%.2f\n", t.predicted_ms);
+	fprintf(stdout, "predicted_n:\t\t%d\n", t.predicted_n);
+	fprintf(stdout, "predicted_ms:\t\t%.2f\n", t.predicted_ms);
 	fprintf(stdout, "predicted_per_token_ms:\t%.2f\n", t.predicted_per_token_ms);
 	fprintf(stdout, "predicted_per_second:\t%.2f\n", t.predicted_per_second);
 }
