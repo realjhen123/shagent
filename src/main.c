@@ -97,6 +97,7 @@ int main() {
 		else {
 			ctx_append_messages(root_ctx, "assistant", llm_response->content->data);
 		}
+		llm_response_timings_debug(llm_response->timings);
 //		fputs(json_object_to_json_string_ext(root_ctx, JSON_C_TO_STRING_COLOR | JSON_C_TO_STRING_PRETTY), stdout);
 	} while (true);
 	//	fwrite(llm_response->toolcall.para->data, 1, llm_response->toolcall.para->len, stdout);
