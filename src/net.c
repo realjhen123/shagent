@@ -6,6 +6,18 @@ void tool_call_print(tool_call_t t) {
 	fputs("[tool call]para:", stdout);
 	fwrite(t.para->data, 1, t.para->len, stdout);
 }
+void llm_response_timings_debug(llm_response_timings_t t) {
+	fprintf(stdout, "\nllm_response_timings\n");
+	fprintf(stdout, "cache_n:\t\t%d\n", t.cache_n);
+	fprintf(stdout, "prompt_n:\t\t%d\n", t.prompt_n);
+	fprintf(stdout, "prompt_ms:\t\t%.2f\n", t.prompt_ms);
+	fprintf(stdout, "prompt_per_token_ms:\t%.2f\n", t.prompt_per_token_ms);
+	fprintf(stdout, "prompt_per_second:\t%.2f\n", t.prompt_per_second);
+	fprintf(stdout, "predicted_n:\t\t%d\n", t.predicted_n);
+	fprintf(stdout, "predicted_ms:\t\t%.2f\n", t.predicted_ms);
+	fprintf(stdout, "predicted_per_token_ms:\t%.2f\n", t.predicted_per_token_ms);
+	fprintf(stdout, "predicted_per_second:\t%.2f\n", t.predicted_per_second);
+}
 size_t callback_sse(char* contents, size_t size, size_t nmemb, void* userp) {
 	const size_t srctotal = size * nmemb;
 	sse_t* sse = userp;
@@ -87,7 +99,7 @@ size_t callback_sse(char* contents, size_t size, size_t nmemb, void* userp) {
 			return -1;
 		
 		int ex = sse->func(sse->buf_free, sse->func_userp);
-		if (ex != 0) {
+		if (ex != sse_parse_continue && ex != sse_parse_succeed) {
 			fprintf(stdout, "EC:%d", ex);
 			return -1;
 		}
@@ -104,26 +116,56 @@ size_t callback_sse(char* contents, size_t size, size_t nmemb, void* userp) {
 }
 int sse_parse(void* c, void* userp) {
 	buffer* buf = c;
+	int ret = 0;
+	int isjson = 0;
 	llm_response_t* llm_response = userp;
-	if (!userp)
-		return 70;
-	if (buf->len == 0)
-		return 10;
-	if (buf->len < 5 || memcmp(buf->data, "data:", 5) != 0)
-		return 20;
+	if (!userp) {
+		return sse_llm_response_null_pointer;
+	}
+	if (buf->len == 0) {
+		return sse_data_null;
+	}
+		
+	if (buf->len < 5 || memcmp(buf->data, "data:", 5) != 0) {
+		return sse_protocol_error;
+	}
 	char* json_begin = memchr(buf->data, '{', buf->len);
-	if (!json_begin)
-		return 0;
+	if (!json_begin) {
+		return sse_parse_continue;
+	}
+	else
+		isjson = 1;
 	json_object* root = json_tokener_parse(json_begin);
-	if (!root)
-		return 40;
-	
+	if (!root) {
+		return sse_parse_json_analyze_root_error;
+	}
+
 	json_object* choices = json_object_object_get(root, "choices");
 	json_object* c0 = choices ? json_object_array_get_idx(choices, 0) : NULL;
+	json_object* finish_reason = c0 ? json_object_object_get(c0, "finish_reason") : NULL;
 	json_object* delta = c0 ? json_object_object_get(c0, "delta") : NULL;
 	if (!delta) {
-		json_object_put(root);
-		return 50;
+		ret = sse_parse_json_analyze_delta_error;
+		goto sse_clean;
+	}
+	if (finish_reason) {
+		if (json_object_get_type(finish_reason) == json_type_string) {
+			char* f = json_object_get_string(finish_reason);
+			if (!strcmp(f, "stop")) {
+				json_object* timings = json_object_object_get(root, "timings");
+				llm_response_timings_t* t = &llm_response->timings;
+				llm_response_timings_analyze(timings, int, "cache_n", t->cache_n, ret, 80, sse_clean);
+				llm_response_timings_analyze(timings, int, "prompt_n", t->prompt_n, ret, 81, sse_clean);
+				llm_response_timings_analyze(timings, double, "prompt_ms", t->prompt_ms, ret, 82, sse_clean);
+				llm_response_timings_analyze(timings, double, "prompt_per_token_ms", t->prompt_per_token_ms, ret, 83, sse_clean);
+				llm_response_timings_analyze(timings, double, "prompt_per_second", t->prompt_per_second, ret, 84, sse_clean);
+				llm_response_timings_analyze(timings, int, "predicted_n", t->predicted_n, ret, 85, sse_clean);
+				llm_response_timings_analyze(timings, double, "predicted_ms", t->predicted_ms, ret, 86, sse_clean);
+				llm_response_timings_analyze(timings, double, "predicted_per_token_ms", t->predicted_per_token_ms, ret, 87, sse_clean);
+				llm_response_timings_analyze(timings, double, "predicted_per_second", t->predicted_per_second, ret, 88, sse_clean);
+			}
+		}
+	
 	}
 	char* s = NULL;
 	json_object* content = json_object_object_get(delta, "content");
@@ -138,14 +180,14 @@ int sse_parse(void* c, void* userp) {
 		llm_response->done_reasoning = 1;
 		s = json_object_get_string(content);
 		if (!s) {
-			json_object_put(root);
-			return 0;
+			ret = sse_parse_continue;
+			goto sse_clean;
 		}
 		fprintf(stdout, "%s", s);
 		int e = buffer_append(llm_response->content, s, strlen(s), 1);
 		if (e != buffer_succeed) {
-			json_object_put(root);
-			return 1000 + e;
+			ret = 1000 + e;
+			goto sse_clean;
 		}
 	}
 	else if (reasoning) {
@@ -155,14 +197,14 @@ int sse_parse(void* c, void* userp) {
 		s = json_object_get_string(reasoning);
 		
 		if (!s) {
-			json_object_put(root);
-			return 0;
+			ret = sse_parse_continue;
+			goto sse_clean;
 		}
 		fprintf(stdout, "%s", s);
 		int e = buffer_append(llm_response->reasoning, s, strlen(s), 1);
 		if (e != buffer_succeed) {
-			json_object_put(root);
-			return 1000 + e;
+			ret = 1000 + e;
+			goto sse_clean;
 		}
 	}
 	else if (tool_calls) {
@@ -175,8 +217,8 @@ int sse_parse(void* c, void* userp) {
 		if (json_object_get_type(fname) == json_type_string) {
 			const char* name = json_object_get_string(fname);
 			if (!name) {
-				json_object_put(root);
-				return 0;
+				ret = sse_parse_continue;
+				goto sse_clean;
 			}
 			for (int i = 0; i < llm_response->n_toollist; i++) {
 				if (!strcmp(llm_response->toollist[i]->name,name)) {
@@ -188,34 +230,34 @@ int sse_parse(void* c, void* userp) {
 		if (json_object_get_type(farg) == json_type_string) {
 			s = json_object_get_string(farg);
 			if (!s) {
-				json_object_put(root);
-				return 0;
+				ret = sse_parse_continue;
+				goto sse_clean;
 			}
 			int e = buffer_append(llm_response->toolcall.para, s, strlen(s), 1);
 			if (e != buffer_succeed) {
-				json_object_put(root);
-				return 1000 + e;
+				ret = 1000 + e;
+				goto sse_clean;
 			}
 		}
 		if (json_object_get_type(tid) == json_type_string) {
 			s = json_object_get_string(tid);
 			if (!s) {
-				json_object_put(root);
-				return 0;
+				goto sse_clean;
 			}
 			llm_response->toolcall.callid = malloc(strlen(s) + 1);
 			if (!llm_response->toolcall.callid) {
-				json_object_put(root);
-				return 0;
+				ret = sse_parse_continue;
+				goto sse_clean;
 			}
 			memcpy(llm_response->toolcall.callid, s, strlen(s));
 			llm_response->toolcall.callid[strlen(s)] = '\0';
 		}
 	//	tool_call_print(llm_response->toolcall);
 	}
+sse_clean:
 	fflush(stdout);
 	json_object_put(root);
-	return 0;
+	return ret;
 }
 int chat(json_object* context, sse_t* sse) {
 	CURL* curl_ = curl_easy_init();
