@@ -272,7 +272,7 @@ int chat(json_object* context, sse_t* sse) {
 	curl_easy_setopt(curl_, CURLOPT_WRITEFUNCTION, callback_sse);
 	curl_easy_setopt(curl_, CURLOPT_WRITEDATA, sse);
 	CURLcode res = curl_easy_perform(curl_);
-
+	curl_easy_cleanup(curl_);
 	//json_object* receive = json_tokener_parse(buf->data);
 	//return json_object_to_json_string_ext(receive, JSON_C_TO_STRING_COLOR | JSON_C_TO_STRING_PRETTY);
 	return 0;
