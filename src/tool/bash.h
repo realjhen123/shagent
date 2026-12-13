@@ -66,7 +66,7 @@ tool_t* tool_bash_reg() {
 \"name\": \"bash\",\
 \"description\": \"\
 Run commands in a bash shell\
-* When invoking this tool, the contents of the \"command\" parameter does NOT need to be XML - escaped.\
+* When invoking this tool, the contents of the command parameter does NOT need to be XML - escaped.\
 * Network access depends on the task environment.Prefer configured mirrors / proxies when they are available.\
 * State is persistent across command calls and discussions with the user.\
 * To inspect a particular line range of a file, e.g.lines 10 - 25, try 'sed -n 10,25p /path/to/the/file'.\
