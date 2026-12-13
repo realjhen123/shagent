@@ -253,7 +253,7 @@ int sse_parse(void* c, void* userp) {
 			memcpy(llm_response->toolcall.callid, s, strlen(s));
 			llm_response->toolcall.callid[strlen(s)] = '\0';
 		}
-		fprintf(stdout, "\033[4m%s", s);
+		fprintf(stdout, "\033[2m\033[3m\033[4m%s", s);
 	//	tool_call_print(llm_response->toolcall);
 	}
 sse_clean:
