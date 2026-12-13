@@ -89,12 +89,14 @@ int main() {
 					->run(llm_response->toolcall.para);
 				if (!tool_r)
 					return 0;
+				json_object* tp = ctx_make_tools_call(
+					llm_response->toolcall.callid,
+					tool_list[llm_response->toolcall.id]->name,
+					llm_response->toolcall.para->data
+				);
 				int e = ctx_append_tools_call(root_ctx, llm_response->reasoning->data
-					, ctx_make_tools_call(
-						llm_response->toolcall.callid,
-						tool_list[llm_response->toolcall.id]->name,
-						llm_response->toolcall.para->data
-					), llm_response->toolcall.callid);
+					, tp, llm_response->toolcall.callid);
+				json_object_put(tp);
 
 				if (e != 0) {
 					fprintf(stdout, "error1:%d", e);
@@ -105,6 +107,7 @@ int main() {
 					fprintf(stdout, "error2:%d", e);
 					return 0;
 				}
+				free(tool_r);
 			}
 		}
 		else {
