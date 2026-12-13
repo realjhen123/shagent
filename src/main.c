@@ -14,6 +14,7 @@
 #include "tool.h"
 #include "tool/bash.h"
 int main() {
+	int ctx_n = 0;
 	tool_t* tool_list[1];
 	tool_list[bash] = tool_bash_reg();
 	json_object* root_ctx = ctx_init(1);
@@ -43,7 +44,7 @@ int main() {
 	do {
 		char input_str[512];
 		if (llm_response->hastoolcall == 0) {
-			fputc('\n', stdout);
+
 			fflush(stdout);
 			fgets(input_str, 256, stdin);
 			input_str[strcspn(input_str, "\r\n")] = '\0';
@@ -53,8 +54,16 @@ int main() {
 				fflush(stdout);
 				continue;
 			}
+			else if (!strcmp(input_str, "/token")) {
+				llm_response_timings_debug(llm_response->timings);
+				continue;
+			}
 			else if (!strcmp(input_str, "/exit")) {
 				break;
+			}
+			else if (!strcmp(input_str, "/ctxuse")) {
+				fprintf(stdout, "ctx: %d\n", ctx_n);
+				continue;
 			}
 			ctx_append_messages(root_ctx, "user", input_str);
 		}
@@ -69,6 +78,7 @@ int main() {
 		free(llm_response->toolcall.callid);
 		llm_response->toolcall.callid = NULL;
 		chat(root_ctx, sse);
+		ctx_n = llm_response->timings.cache_n + llm_response->timings.prompt_n + llm_response->timings.predicted_n;
 		llm_response->done_reasoning = 0;
 		if (llm_response->hastoolcall == 1) {
 			if (1) {
@@ -82,7 +92,7 @@ int main() {
 						tool_list[llm_response->toolcall.id]->name,
 						llm_response->toolcall.para->data
 					), llm_response->toolcall.callid);
-				
+
 				if (e != 0) {
 					fprintf(stdout, "error1:%d", e);
 					return 0;
@@ -97,8 +107,8 @@ int main() {
 		else {
 			ctx_append_messages(root_ctx, "assistant", llm_response->content->data);
 		}
-		llm_response_timings_debug(llm_response->timings);
-//		fputs(json_object_to_json_string_ext(root_ctx, JSON_C_TO_STRING_COLOR | JSON_C_TO_STRING_PRETTY), stdout);
+		//		fputs(json_object_to_json_string_ext(root_ctx, JSON_C_TO_STRING_COLOR | JSON_C_TO_STRING_PRETTY), stdout);
+		fputc('\n', stdout);
 	} while (true);
 	//	fwrite(llm_response->toolcall.para->data, 1, llm_response->toolcall.para->len, stdout);
 	return 0;
