@@ -1,5 +1,5 @@
 #include "ctx.h"
-
+#include "config.h"
 json_object* ctx_init(int stream) {
 	json_object* root_ctx = json_object_new_object();
 	if (!root_ctx)
@@ -105,7 +105,8 @@ void tool_call_print(tool_call_t t) {
 	fwrite(t.para->data, 1, t.para->len, stdout);
 }
 void llm_response_usage_debug(llm_response_usage_t t) {
-	fprintf(stdout, "\nllm_response_timings\n");
+	fprintf(stdout, "\nllm_response_usage\n");
+#ifdef LLAMACPP
 	fprintf(stdout, "cache_n:\t\t%d\n", t.cache_n);
 	fprintf(stdout, "prompt_n:\t\t%d\n", t.prompt_n);
 	fprintf(stdout, "prompt_ms:\t\t%.2f\n", t.prompt_ms);
@@ -115,4 +116,22 @@ void llm_response_usage_debug(llm_response_usage_t t) {
 	fprintf(stdout, "predicted_ms:\t\t%.2f\n", t.predicted_ms);
 	fprintf(stdout, "predicted_per_token_ms:\t%.2f\n", t.predicted_per_token_ms);
 	fprintf(stdout, "predicted_per_second:\t%.2f\n", t.predicted_per_second);
+#elif DEEPSEEK
+	fprintf(stdout, "completion_tokens:\t%d\n", t.completion_tokens);
+	fprintf(stdout, "prompt_tokens:\t%d\n", t.prompt_tokens);
+	fprintf(stdout, "prompt_cache_hit_tokens:\t%d\n", t.prompt_cache_hit_tokens);
+	fprintf(stdout, "prompt_cache_miss_tokens:\t%d\n", t.prompt_cache_miss_tokens);
+	fprintf(stdout, "total_tokens:\t%d\n", t.total_tokens);
+#endif
+}
+size_t ctx_calc_n(llm_response_usage_t usage) {
+	size_t ctx_n =
+#ifdef LLAMACPP
+		usage.cache_n + usage.prompt_n + usage.predicted_n;
+#elif DEEPSEEK
+		usage.total_tokens;
+#else
+		0;
+#endif
+	return ctx_n;
 }

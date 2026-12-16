@@ -1,6 +1,7 @@
 #pragma once
 #include <json-c/json.h>
 #include "tool.h"
+#include "config.h"
 json_object* ctx_init(int stream);
 int ctx_append_messages(
 	json_object* root_ctx,
@@ -20,6 +21,7 @@ int ctx_append_tool_result(
 int ctx_reg_tool(json_object* root_ctx, tool_t tool);
 json_object* ctx_make_tools_call(char* id, char* name, char* arguments);
 typedef struct llm_response_usage_t {
+#ifdef LLAMACPP
 	int cache_n;
 	int prompt_n;
 	double prompt_ms;
@@ -29,6 +31,13 @@ typedef struct llm_response_usage_t {
 	double predicted_ms;
 	double predicted_per_token_ms;
 	double predicted_per_second;
+#elif DEEPSEEK
+	int completion_tokens;
+	int prompt_tokens;
+	int prompt_cache_hit_tokens;
+	int prompt_cache_miss_tokens;
+	int total_tokens;
+#endif
 }llm_response_usage_t;
 /*
 * @brief analyze value from object
@@ -62,3 +71,4 @@ typedef struct llm_response_t {
 	llm_response_usage_t usage;
 	size_t ctx_n;
 }llm_response_t;
+size_t ctx_calc_n(llm_response_usage_t usage);

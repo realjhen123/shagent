@@ -135,17 +135,27 @@ int sse_parse(void* c, void* userp) {
 		if (json_object_get_type(finish_reason) == json_type_string) {
 			char* f = json_object_get_string(finish_reason);
 			if (!strcmp(f, "stop")) {
+#ifdef LLAMACPP
 				json_object* timings = json_object_object_get(root, "timings");
 				llm_response_usage_t* t = &llm_response->usage;
-				llm_response_usage_analyze(timings, int, "cache_n", t->cache_n, ret, 80, sse_clean);
-				llm_response_usage_analyze(timings, int, "prompt_n", t->prompt_n, ret, 81, sse_clean);
-				llm_response_usage_analyze(timings, double, "prompt_ms", t->prompt_ms, ret, 82, sse_clean);
-				llm_response_usage_analyze(timings, double, "prompt_per_token_ms", t->prompt_per_token_ms, ret, 83, sse_clean);
-				llm_response_usage_analyze(timings, double, "prompt_per_second", t->prompt_per_second, ret, 84, sse_clean);
-				llm_response_usage_analyze(timings, int, "predicted_n", t->predicted_n, ret, 85, sse_clean);
-				llm_response_usage_analyze(timings, double, "predicted_ms", t->predicted_ms, ret, 86, sse_clean);
-				llm_response_usage_analyze(timings, double, "predicted_per_token_ms", t->predicted_per_token_ms, ret, 87, sse_clean);
-				llm_response_usage_analyze(timings, double, "predicted_per_second", t->predicted_per_second, ret, 88, sse_clean);
+				llm_response_usage_analyze(timings, int, "cache_n", t->cache_n, ret, 500, sse_clean);
+				llm_response_usage_analyze(timings, int, "prompt_n", t->prompt_n, ret, 501, sse_clean);
+				llm_response_usage_analyze(timings, double, "prompt_ms", t->prompt_ms, ret, 502, sse_clean);
+				llm_response_usage_analyze(timings, double, "prompt_per_token_ms", t->prompt_per_token_ms, ret, 503, sse_clean);
+				llm_response_usage_analyze(timings, double, "prompt_per_second", t->prompt_per_second, ret, 504, sse_clean);
+				llm_response_usage_analyze(timings, int, "predicted_n", t->predicted_n, ret, 505, sse_clean);
+				llm_response_usage_analyze(timings, double, "predicted_ms", t->predicted_ms, ret, 506, sse_clean);
+				llm_response_usage_analyze(timings, double, "predicted_per_token_ms", t->predicted_per_token_ms, ret, 507, sse_clean);
+				llm_response_usage_analyze(timings, double, "predicted_per_second", t->predicted_per_second, ret, 508, sse_clean);
+#elif DEEPSEEK
+				json_object* usage = json_object_object_get(root, "usage");
+				llm_response_usage_t* t = &llm_response->usage;
+				llm_response_usage_analyze(usage, int, "completion_tokens", t->completion_tokens, ret, 509, sse_clean);
+				llm_response_usage_analyze(usage, int, "prompt_tokens", t->prompt_tokens, ret, 510, sse_clean);
+				llm_response_usage_analyze(usage, int, "prompt_cache_hit_tokens", t->prompt_cache_hit_tokens, ret, 511, sse_clean);
+				llm_response_usage_analyze(usage, int, "prompt_cache_miss_tokens", t->prompt_cache_miss_tokens, ret, 512, sse_clean);
+				llm_response_usage_analyze(usage, int, "total_tokens", t->total_tokens, ret, 513, sse_clean);
+#endif
 			}
 		}
 	
