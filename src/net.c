@@ -257,14 +257,18 @@ sse_clean:
 	return ret;
 }
 int chat(json_object* context, sse_t* sse) {
+	struct curl_slist* headers = NULL;
+	headers = curl_slist_append(headers, "x-api-key: " API_KEY);
 	CURL* curl_ = curl_easy_init();
 	curl_easy_setopt(curl_, CURLOPT_URL, OPENAI_API_ROUTE);
+	curl_easy_setopt(curl_, CURLOPT_HTTPHEADER, headers);
 	curl_easy_setopt(curl_, CURLOPT_POST, 1L);
 	curl_easy_setopt(curl_, CURLOPT_POSTFIELDS, json_object_to_json_string(context));
 	curl_easy_setopt(curl_, CURLOPT_POSTFIELDSIZE, strlen(json_object_to_json_string(context)));
 	curl_easy_setopt(curl_, CURLOPT_WRITEFUNCTION, callback_sse);
 	curl_easy_setopt(curl_, CURLOPT_WRITEDATA, sse);
 	CURLcode res = curl_easy_perform(curl_);
+	curl_slist_free_all(headers);
 	curl_easy_cleanup(curl_);
 	//json_object* receive = json_tokener_parse(buf->data);
 	//return json_object_to_json_string_ext(receive, JSON_C_TO_STRING_COLOR | JSON_C_TO_STRING_PRETTY);
