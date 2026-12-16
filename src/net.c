@@ -260,6 +260,7 @@ int chat(json_object* context, sse_t* sse) {
 	struct curl_slist* headers = NULL;
 	headers = curl_slist_append(headers, "x-api-key: " API_KEY);
 	curl_slist_append(headers, "Authorization: Bearer " API_KEY);
+	curl_slist_append(headers, "Content-Type: application/json");
 	CURL* curl_ = curl_easy_init();
 	curl_easy_setopt(curl_, CURLOPT_URL, OPENAI_API_ROUTE);
 	curl_easy_setopt(curl_, CURLOPT_HTTPHEADER, headers);
