@@ -7,6 +7,7 @@
 #include <stdbool.h>
 #include <curl/curl.h>
 #include <json-c/json.h>
+#include <locale.h>
 
 #include "buffer.h"
 #include "ctx.h"
@@ -14,6 +15,7 @@
 #include "tool.h"
 #include "tool/bash.h"
 int main() {
+	setlocale(LC_ALL, "");
 	int ctx_n = 0;
 	int iswelcome = 1;
 	tool_t* tool_list[1];
