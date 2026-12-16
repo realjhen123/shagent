@@ -18,7 +18,7 @@ int main() {
 	int iswelcome = 1;
 	tool_t* tool_list[1];
 	tool_list[bash] = tool_bash_reg();
-	json_object* root_ctx = ctx_init(1);
+	json_object* root_ctx = ctx_init(1,LLM_MODEL);
 	ctx_reg_tool(root_ctx, *tool_list[bash]);
 	ctx_append_messages(root_ctx, "system", "you are a helpful assistant.");
 	sse_t* sse = malloc(sizeof(sse_t));

@@ -1,6 +1,6 @@
 #include "ctx.h"
 #include "config.h"
-json_object* ctx_init(int stream) {
+json_object* ctx_init(int stream, const char* llm_model) {
 	json_object* root_ctx = json_object_new_object();
 	if (!root_ctx)
 		goto clean_root_ctx;
@@ -8,6 +8,7 @@ json_object* ctx_init(int stream) {
 	e |= json_object_object_add(root_ctx, "messages", json_object_new_array());
 	e |= json_object_object_add(root_ctx, "tools", json_object_new_array());
 	e |= json_object_object_add(root_ctx, "stream", json_object_new_boolean(stream));
+	e |= json_object_object_add(root_ctx, "model", json_object_new_string(llm_model));
 	if (!e)
 		return root_ctx;
 clean_root_ctx:

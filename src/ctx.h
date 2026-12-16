@@ -2,7 +2,7 @@
 #include <json-c/json.h>
 #include "tool.h"
 #include "config.h"
-json_object* ctx_init(int stream);
+json_object* ctx_init(int stream, const char* llm_model);
 int ctx_append_messages(
 	json_object* root_ctx,
 	const char* role,
