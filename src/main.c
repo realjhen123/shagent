@@ -57,7 +57,7 @@ int main() {
 				continue;
 			}
 			else if (!strcmp(input_str, "/token")) {
-				llm_response_timings_debug(llm_response->timings);
+				llm_response_usage_debug(llm_response->usage);
 				continue;
 			}
 			else if (!strcmp(input_str, "/exit")) {
