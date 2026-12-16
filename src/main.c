@@ -78,7 +78,7 @@ int main() {
 		free(llm_response->toolcall.callid);
 		llm_response->toolcall.callid = NULL;
 		chat(root_ctx, sse);
-		ctx_n = llm_response->ctx_n;
+		ctx_n = ctx_calc_n(llm_response->usage);
 		llm_response->done_reasoning = 0;
 		if (llm_response->hastoolcall == 1) {
 			if (1) {
