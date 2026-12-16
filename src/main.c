@@ -70,11 +70,8 @@ int main() {
 			ctx_append_messages(root_ctx, "user", input_str);
 		}
 		iswelcome = 0;
-		memset(llm_response->content->data, 0, llm_response->content->cap);
 		llm_response->content->len = 0;
-		memset(llm_response->reasoning->data, 0, llm_response->reasoning->cap);
 		llm_response->reasoning->len = 0;
-		memset(llm_response->toolcall.para->data, 0, llm_response->toolcall.para->cap);
 		llm_response->toolcall.para->len = 0;
 		llm_response->hastoolcall = 0;
 		llm_response->toolcall.id = -1;
@@ -98,23 +95,13 @@ int main() {
 					, tp, llm_response->toolcall.callid);
 				json_object_put(tp);
 
-				if (e != 0) {
-					fprintf(stdout, "error1:%d", e);
-					return 0;
-				}
 				e = ctx_append_tool_result(root_ctx, llm_response->toolcall.callid, tool_r);
-				if (e != 0) {
-					fprintf(stdout, "error2:%d", e);
-					return 0;
-				}
 				free(tool_r);
 			}
 		}
 		else {
 			ctx_append_messages(root_ctx, "assistant", llm_response->content->data);
 		}
-		//		fputs(json_object_to_json_string_ext(root_ctx, JSON_C_TO_STRING_COLOR | JSON_C_TO_STRING_PRETTY), stdout);
 	} while (true);
-	//	fwrite(llm_response->toolcall.para->data, 1, llm_response->toolcall.para->len, stdout);
 	return 0;
 }
