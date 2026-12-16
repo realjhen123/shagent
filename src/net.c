@@ -135,7 +135,7 @@ int sse_parse(void* c, void* userp) {
 		if (json_object_get_type(finish_reason) == json_type_string) {
 			char* f = json_object_get_string(finish_reason);
 			if (!strcmp(f, "stop")) {
-#ifdef LLAMACPP
+#ifdef defined(LLAMACPP)
 				json_object* timings = json_object_object_get(root, "timings");
 				llm_response_usage_t* t = &llm_response->usage;
 				llm_response_usage_analyze(timings, int, "cache_n", t->cache_n, ret, 500, sse_clean);
@@ -147,7 +147,7 @@ int sse_parse(void* c, void* userp) {
 				llm_response_usage_analyze(timings, double, "predicted_ms", t->predicted_ms, ret, 506, sse_clean);
 				llm_response_usage_analyze(timings, double, "predicted_per_token_ms", t->predicted_per_token_ms, ret, 507, sse_clean);
 				llm_response_usage_analyze(timings, double, "predicted_per_second", t->predicted_per_second, ret, 508, sse_clean);
-#elif DEEPSEEK
+#elif defined(DEEPSEEK)
 				json_object* usage = json_object_object_get(root, "usage");
 				llm_response_usage_t* t = &llm_response->usage;
 				llm_response_usage_analyze(usage, int, "completion_tokens", t->completion_tokens, ret, 509, sse_clean);

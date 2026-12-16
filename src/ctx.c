@@ -106,7 +106,7 @@ void tool_call_print(tool_call_t t) {
 }
 void llm_response_usage_debug(llm_response_usage_t t) {
 	fprintf(stdout, "\nllm_response_usage\n");
-#ifdef LLAMACPP
+#ifdef defined(LLAMACPP)
 	fprintf(stdout, "cache_n:\t\t%d\n", t.cache_n);
 	fprintf(stdout, "prompt_n:\t\t%d\n", t.prompt_n);
 	fprintf(stdout, "prompt_ms:\t\t%.2f\n", t.prompt_ms);
@@ -116,7 +116,7 @@ void llm_response_usage_debug(llm_response_usage_t t) {
 	fprintf(stdout, "predicted_ms:\t\t%.2f\n", t.predicted_ms);
 	fprintf(stdout, "predicted_per_token_ms:\t%.2f\n", t.predicted_per_token_ms);
 	fprintf(stdout, "predicted_per_second:\t%.2f\n", t.predicted_per_second);
-#elif DEEPSEEK
+#elif defined(DEEPSEEK)
 	fprintf(stdout, "completion_tokens:\t%d\n", t.completion_tokens);
 	fprintf(stdout, "prompt_tokens:\t%d\n", t.prompt_tokens);
 	fprintf(stdout, "prompt_cache_hit_tokens:\t%d\n", t.prompt_cache_hit_tokens);
@@ -126,9 +126,9 @@ void llm_response_usage_debug(llm_response_usage_t t) {
 }
 size_t ctx_calc_n(llm_response_usage_t usage) {
 	size_t ctx_n =
-#ifdef LLAMACPP
+#ifdef defined(LLAMACPP)
 		usage.cache_n + usage.prompt_n + usage.predicted_n;
-#elif DEEPSEEK
+#elif defined(DEEPSEEK)
 		usage.total_tokens;
 #else
 		0;

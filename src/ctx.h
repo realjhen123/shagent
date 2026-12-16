@@ -21,7 +21,7 @@ int ctx_append_tool_result(
 int ctx_reg_tool(json_object* root_ctx, tool_t tool);
 json_object* ctx_make_tools_call(char* id, char* name, char* arguments);
 typedef struct llm_response_usage_t {
-#ifdef LLAMACPP
+#ifdef defined(LLAMACPP)
 	int cache_n;
 	int prompt_n;
 	double prompt_ms;
@@ -31,7 +31,7 @@ typedef struct llm_response_usage_t {
 	double predicted_ms;
 	double predicted_per_token_ms;
 	double predicted_per_second;
-#elif DEEPSEEK
+#elif defined(DEEPSEEK)
 	int completion_tokens;
 	int prompt_tokens;
 	int prompt_cache_hit_tokens;
