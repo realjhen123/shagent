@@ -75,6 +75,11 @@ int main() {
 				buffer_free(buf);
 				continue;
 			}
+			else if (!strcmp(input_str, "/list")) {
+				char* s = tool_bash_exec("ls ./.shagent");
+				fprintf(stdout, "%s", s);
+				continue;
+			}
 			ctx_append_messages(ctx->root, "user", input_str);
 		}
 		iswelcome = 0;
