@@ -110,3 +110,40 @@ int fs_mkdir_p(const char* path) {
 
 	return 1;
 }
+
+int fs_encode_path_to_name(const char* path, char* out, size_t out_size) {
+	if (!path || !out || out_size == 0) return 0;
+	size_t j = 0;
+	for (size_t i = 0; path[i]; i++) {
+		if (path[i] == '/' || path[i] == '\\') {
+			if (j + 2 >= out_size) return 0;
+			out[j++] = '-';
+			out[j++] = '-';
+		}
+		else {
+			if (j + 1 >= out_size) return 0;
+			out[j++] = path[i];
+		}
+	}
+	out[j] = '\0';
+	return 1;
+}
+
+
+int fs_decode_name_to_path(const char* name, char* out, size_t out_size) {
+	if (!name || !out || out_size == 0) return 0;
+	size_t j = 0, i = 0;
+	while (name[i]) {
+		if (name[i] == '-' && name[i + 1] == '-') {
+			if (j + 1 >= out_size) return 0;
+			out[j++] = '/';
+			i += 2;
+		}
+		else {
+			if (j + 1 >= out_size) return 0;
+			out[j++] = name[i++];
+		}
+	}
+	out[j] = '\0';
+	return 1;
+}
