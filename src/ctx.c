@@ -107,7 +107,7 @@ void tool_call_print(tool_call_t t) {
 }
 void llm_response_usage_debug(llm_response_usage_t t) {
 	fprintf(stdout, "\nllm_response_usage\n");
-#ifdef defined(LLAMACPP)
+#ifdef LLAMACPP
 	fprintf(stdout, "cache_n:\t\t%d\n", t.cache_n);
 	fprintf(stdout, "prompt_n:\t\t%d\n", t.prompt_n);
 	fprintf(stdout, "prompt_ms:\t\t%.2f\n", t.prompt_ms);
@@ -127,7 +127,7 @@ void llm_response_usage_debug(llm_response_usage_t t) {
 }
 size_t ctx_calc_n(llm_response_usage_t usage) {
 	size_t ctx_n =
-#ifdef defined(LLAMACPP)
+#ifdef LLAMACPP
 		usage.cache_n + usage.prompt_n + usage.predicted_n;
 #elif defined(DEEPSEEK)
 		usage.total_tokens;

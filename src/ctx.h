@@ -21,7 +21,7 @@ int ctx_append_tool_result(
 int ctx_reg_tool(json_object* root_ctx, tool_t tool);
 json_object* ctx_make_tools_call(char* id, char* name, char* arguments);
 typedef struct llm_response_usage_t {
-#ifdef defined(LLAMACPP)
+#ifdef LLAMACPP
 	int cache_n;
 	int prompt_n;
 	double prompt_ms;
