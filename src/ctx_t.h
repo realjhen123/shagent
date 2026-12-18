@@ -7,7 +7,8 @@ typedef enum ctx_t_err_t {
 	ctx_t_succeed,
 	ctx_t_ctx_init_err,
 	ctx_t_malloc_err,
-	ctx_t_tool_max
+	ctx_t_out_of_range,
+	ctx_t_fopen_err
 }ctx_t_err_t;
 typedef struct ctx_t {
 	json_object* root;
