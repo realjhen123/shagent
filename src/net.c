@@ -5,12 +5,12 @@ size_t callback_sse(char* contents, size_t size, size_t nmemb, void* userp) {
 	const size_t srctotal = size * nmemb;
 	sse_t* sse = userp;
 	if (!sse)
-		return -1;
+		return CURL_WRITEFUNC_ERROR;
 
 	if (!sse->buf) {
 		sse->buf = malloc(sizeof(buffer));
 		if (!sse->buf)
-			return -1;
+			return CURL_WRITEFUNC_ERROR;
 		sse->buf->data = malloc(4096);
 		sse->buf->cap = 4096;
 		sse->buf->len = 0;
@@ -19,7 +19,7 @@ size_t callback_sse(char* contents, size_t size, size_t nmemb, void* userp) {
 	if (!sse->buf_free) {
 		sse->buf_free = malloc(sizeof(buffer));
 		if (!sse->buf_free)
-			return -1;
+			return CURL_WRITEFUNC_ERROR;
 		sse->buf_free->data = malloc(4096);
 		sse->buf_free->cap = 4096;
 		sse->buf_free->len = 0;
@@ -32,10 +32,10 @@ size_t callback_sse(char* contents, size_t size, size_t nmemb, void* userp) {
 		if (buffer_append(sse->buf, contents, srctotal, 1) == buffer_succeed)
 			return srctotal;
 		else
-			return -1;
+			return CURL_WRITEFUNC_ERROR;
 	}
 	if (buffer_append(sse->buf, contents, srctotal, 1) != buffer_succeed)
-		return -1;
+		return CURL_WRITEFUNC_ERROR;
 
 	char* data = sse->buf->data;
 	size_t len = sse->buf->len;

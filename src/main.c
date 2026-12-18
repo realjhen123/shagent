@@ -44,7 +44,7 @@ int main() {
 				break;
 			}
 			else if (!strcmp(input_str, "/ctxuse")) {
-				fprintf(stdout, "ctx: %d\n", ctx_n);
+				fprintf(stdout, "ctx: %d", ctx_n);
 				continue;
 			}
 			ctx_append_messages(ctx->root, "user", input_str);
@@ -61,7 +61,7 @@ int main() {
 		ctx_n = ctx_calc_n(ctx->res->usage);
 		ctx->res->done_reasoning = 0;
 		if (ctx->res->hastoolcall == 1) {
-			if (1) {
+			if (ctx->res->toolcall.id != -1) {
 				char* tool_r = ctx->res->toollist[ctx->res->toolcall.id]
 					->run(ctx->res->toolcall.para);
 				if (!tool_r)
