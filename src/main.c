@@ -32,6 +32,7 @@ int main() {
 		if (ctx->res->hastoolcall == 0) {
 			if (!iswelcome)
 				fputc('\n', stdout);
+			fputc('>', stdout);
 			fflush(stdout);
 			fgets(input_str, 256, stdin);
 			input_str[strcspn(input_str, "\r\n")] = '\0';
