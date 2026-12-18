@@ -18,7 +18,11 @@
 int main() {
 	setlocale(LC_ALL, "");
 	ctx_t* ctx = NULL;
-	ctx_t_init(&ctx, 1);
+	ctx_t_err_t ctx_t_err = ctx_t_init(&ctx, 1);
+	if (ctx_t_err != ctx_t_succeed) {
+		fprintf(stdout, "[ERROR]ctx_t_err_t:%d", ctx_t_err);
+		return 0;
+	}
 	ctx_t_reg_tool(ctx, tool_bash_reg);
 	int ctx_n = 0;
 	int iswelcome = 1;
@@ -50,7 +54,11 @@ int main() {
 			ctx_append_messages(ctx->root, "user", input_str);
 		}
 		iswelcome = 0;
-		ctx_t_reset_before_work(ctx);
+		ctx_t_err = ctx_t_reset_before_work(ctx);
+		if (ctx_t_err != ctx_t_succeed) {
+			fprintf(stdout, "[ERROR]ctx_t_err_t:%d", ctx_t_err);
+			return 0;
+		}
 		chat(ctx->root, ctx->sse);
 		ctx_n = ctx_calc_n(ctx->res->usage);
 		ctx->res->done_reasoning = 0;

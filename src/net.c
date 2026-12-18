@@ -83,7 +83,8 @@ size_t callback_sse(char* contents, size_t size, size_t nmemb, void* userp) {
 		
 		int ex = sse->func(sse->buf_free, sse->func_userp);
 		if (ex != sse_parse_continue && ex != sse_parse_succeed) {
-			fprintf(stdout, "EC:%d", ex);
+			fprintf(stdout, "[ERROR]sse_parse_err_t:%d", ex);
+			BUFFER_DEBUG("sse->buf_free", sse->buf_free);
 			return -1;
 		}
 		pos = (size_t)(sep - data) + sep_len;
