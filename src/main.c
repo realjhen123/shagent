@@ -51,6 +51,10 @@ int main() {
 				fprintf(stdout, "ctx: %d", ctx_n);
 				continue;
 			}
+			else if (!strcmp(input_str, "/save")) {
+				ctx_t_save_to_file(ctx, "session.jsonl");
+				continue;
+			}
 			ctx_append_messages(ctx->root, "user", input_str);
 		}
 		iswelcome = 0;

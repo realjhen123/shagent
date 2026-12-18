@@ -75,3 +75,13 @@ ctx_t_err_t ctx_t_reset_before_work(ctx_t* ctx) {
 	ctx->res->toolcall.callid = NULL;
 	return ctx_t_succeed;
 }
+ctx_t_err_t ctx_t_save_to_file(ctx_t* ctx, const char* filepath) {
+	json_object* messages_obj = json_object_object_get(ctx->root, "messages");
+	size_t len = json_object_array_length(messages_obj);
+	FILE* fp = fopen(filepath, "w");
+	for (int i = 0; i < len; i++) {
+		json_object* message = json_object_array_get_idx(messages_obj, i);
+		const char* s = json_object_to_json_string_ext(message, JSON_C_TO_STRING_PLAIN);
+		fprintf(fp, "%s\n", s);
+	}
+}
