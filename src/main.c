@@ -19,6 +19,7 @@ int main() {
 	setlocale(LC_ALL, "");
 	ctx_t* ctx = NULL;
 	ctx_t_init(&ctx, 1);
+	ctx_t_reg_tool(ctx, tool_bash_reg);
 	int ctx_n = 0;
 	int iswelcome = 1;
 	do {
