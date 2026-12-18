@@ -133,7 +133,7 @@ int sse_parse(void* c, void* userp) {
 	}
 	if (finish_reason) {
 		if (json_object_get_type(finish_reason) == json_type_string) {
-			char* f = json_object_get_string(finish_reason);
+			const char* f = json_object_get_string(finish_reason);
 			if (!strcmp(f, "stop")) {
 #ifdef LLAMACPP
 				json_object* timings = json_object_object_get(root, "timings");
