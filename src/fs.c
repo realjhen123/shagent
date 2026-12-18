@@ -6,13 +6,13 @@
 #include <stdlib.h>
 #include <stdio.h>
 
-
 #ifdef _WIN32
 #define IS_WIN 1
 #include <direct.h>
 #define make_dir(p) _mkdir(p)
 #else
 #include <sys/stat.h>
+#include <errno.h>
 #include <sys/types.h>
 #define make_dir(p) mkdir((p), 0755)
 #define IS_WIN 0
@@ -52,7 +52,7 @@ int fs_is_valid_filename(const char* name) {
 	if (len == 2 && name[0] == '.' && name[1] == '.') return 0;
 
 	if (IS_WIN) {
-		if (is_windows_reserved(name, len)) return 0;
+		if (fs_is_windows_reserved(name, len)) return 0;
 		char last = name[len - 1];
 		if (last == ' ' || last == '.') return 0;
 	}
@@ -147,14 +147,6 @@ int fs_decode_name_to_path(const char* name, char* out, size_t out_size) {
 	}
 	out[j] = '\0';
 	return 1;
-}
-//need free
-char* fs_dir(void) {
-#ifdef _WIN32
-	return _getcwd(NULL, 0);
-#else
-	return getcwd(NULL, 0);
-#endif
 }
 const char* fs_input(const char* prompt_dir, const char* prompt_file) {
 	char* h =
