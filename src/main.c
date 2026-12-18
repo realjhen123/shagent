@@ -75,9 +75,23 @@ int main() {
 				buffer_free(buf);
 				continue;
 			}
-			else if (!strcmp(input_str, "/list")) {
-				char* s = tool_bash_exec("ls ./.shagent");
-				fprintf(stdout, "%s", s);
+			else if (input_str[0] == '!') {
+				FILE* fp = popen(input_str[1], "r");
+				if (!fp) {
+					perror("popen");
+					return 1;
+				}
+
+				char buf[256];
+				while (fgets(buf, sizeof(buf), fp) != NULL) {
+					fprintf(stdout,"%s", buf);
+				}
+
+				int status = pclose(fp);
+				if (status == -1) {
+					perror("pclose");
+					return 1;
+				}
 				continue;
 			}
 			ctx_append_messages(ctx->root, "user", input_str);
