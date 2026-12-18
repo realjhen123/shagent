@@ -55,6 +55,7 @@ int main() {
 			else if (!strcmp(input_str, "/save") || !strcmp(input_str, "/analyze")) {
 				fs_mkdir_p(".shagent");
 				char fname[256] = {0};
+				fgets(fname, sizeof(fname), stdin);
 				while (fs_is_valid_filename(fname)) {
 					fprintf(stdout, "session name:");
 					fgets(fname, sizeof(fname), stdin);
