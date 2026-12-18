@@ -23,8 +23,8 @@ ctx_t_err_t ctx_t_init(ctx_t** ctx_r, int tool_num) {
 	ctx->res->reasoning = NULL;
 	ctx->res->toolcall.para= NULL;
 	
-	ctx->tool_list = malloc(sizeof(tool_t*) * tool_num);
-	if (!ctx->tool_list)
+	ctx->res->toollist = malloc(sizeof(tool_t*) * tool_num);
+	if (!ctx->res->toollist)
 		CTX_GOTO_ERR(malloc_err, err_clean_res);
 
 	ctx->res->hastoolcall = 0;
@@ -41,16 +41,15 @@ ctx_t_err_t ctx_t_init(ctx_t** ctx_r, int tool_num) {
 	ctx->sse->buf_free = NULL;
 	ctx->sse->func = sse_parse;
 	ctx->sse->func_userp = ctx->res;
-	ctx->tool_num = tool_num;
+	ctx->res->max_tool_num = tool_num;
 	*ctx_r = ctx;
 	return ctx_t_succeed;
 err_clean_res:
+	free(ctx->res->toollist);
 	free(ctx->res->toolcall.para);
 	free(ctx->res->reasoning);
 	free(ctx->res->content);
 	free(ctx->res);
-err_clean_tool_list:
-	free(ctx->tool_list);
 err_clean_sse:
 	free(ctx->sse);
 err_clean_ctx:
@@ -58,10 +57,10 @@ err_clean_ctx:
 }
 
 ctx_t_err_t ctx_t_reg_tool(ctx_t* ctx,tool_t* (*tool_reg_func)()) {
-	if (ctx->res->n_toollist >= ctx->tool_num)
+	if (ctx->res->n_toollist >= ctx->res->max_tool_num)
 		return ctx_t_tool_max;
-	ctx->tool_list[ctx->res->n_toollist] = tool_reg_func();
-	ctx_reg_tool(ctx->root, *ctx->tool_list[ctx->res->n_toollist]);
+	ctx->res->toollist[ctx->res->n_toollist] = tool_reg_func();
+	ctx_reg_tool(ctx->root, *ctx->res->toollist[ctx->res->n_toollist]);
 	ctx->res->n_toollist++;
 	return ctx_t_succeed;
 }

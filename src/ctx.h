@@ -67,6 +67,7 @@ typedef struct llm_response_t {
 	tool_call_t toolcall;
 	tool_t** toollist;
 	size_t n_toollist;
+	size_t max_tool_num;
 	int hastoolcall;
 	llm_response_usage_t usage;
 	size_t ctx_n;

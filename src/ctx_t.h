@@ -13,8 +13,6 @@ typedef struct ctx_t {
 	json_object* root;
 	llm_response_t* res;
 	sse_t* sse;
-	tool_t** tool_list;
-	int tool_num;
 }ctx_t;
 
 ctx_t_err_t ctx_t_init(ctx_t** ctx,int tool_num);
