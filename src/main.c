@@ -55,6 +55,10 @@ int main() {
 				ctx_t_save_to_file(ctx, "session.jsonl");
 				continue;
 			}
+			else if (!strcmp(input_str, "/analyze")) {
+				ctx_t_analyze_from_file(ctx, "session.jsonl");
+				continue;
+			}
 			ctx_append_messages(ctx->root, "user", input_str);
 		}
 		iswelcome = 0;

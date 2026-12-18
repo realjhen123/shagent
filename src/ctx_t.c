@@ -121,4 +121,5 @@ ctx_t_err_t ctx_t_analyze_from_file(ctx_t* ctx, const char* filepath) {
 			buffer_append(data, b, n, 0);
 		}
 	}
+	buffer_free(data);
 }
