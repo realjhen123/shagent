@@ -18,4 +18,5 @@ typedef struct ctx_t {
 }ctx_t;
 
 ctx_t_err_t ctx_t_init(ctx_t* ctx,int tool_num);
+ctx_t_err_t ctx_t_reg_tool(ctx_t* ctx, tool_t* (*tool_reg_func)());
 #define CTX_GOTO_ERR(err_t, g_tag) ret = ctx_t_##err_t;goto g_tag
