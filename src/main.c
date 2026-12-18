@@ -20,7 +20,7 @@ int main() {
 	ctx_t* ctx = NULL;
 	ctx_t_err_t ctx_t_err = ctx_t_init(&ctx, 1);
 	if (ctx_t_err != ctx_t_succeed) {
-		fprintf(stdout, "[ERROR]ctx_t_err_t:%d", ctx_t_err);
+		fprintf(stdout, "[ERROR]ctx_t_err_t:%d\n%s %d", ctx_t_err, __FILE__, __LINE__);
 		return 0;
 	}
 	ctx_t_reg_tool(ctx, tool_bash_reg);
@@ -56,7 +56,7 @@ int main() {
 		iswelcome = 0;
 		ctx_t_err = ctx_t_reset_before_work(ctx);
 		if (ctx_t_err != ctx_t_succeed) {
-			fprintf(stdout, "[ERROR]ctx_t_err_t:%d", ctx_t_err);
+			fprintf(stdout, "[ERROR]ctx_t_err_t:%d\n%s %d", ctx_t_err, __FILE__, __LINE__);
 			return 0;
 		}
 		chat(ctx->root, ctx->sse);
