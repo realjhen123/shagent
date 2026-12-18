@@ -54,6 +54,7 @@ err_clean_sse:
 	free(ctx->sse);
 err_clean_ctx:
 	free(ctx);
+	return ret;
 }
 
 ctx_t_err_t ctx_t_reg_tool(ctx_t* ctx,tool_t* (*tool_reg_func)()) {
