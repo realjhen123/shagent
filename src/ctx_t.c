@@ -104,6 +104,8 @@ ctx_t_err_t ctx_t_analyze_from_file(ctx_t* ctx, const char* filepath) {
 	if (buf_er != buffer_succeed)
 		return buf_er;
 	char b[4096];
+	json_object* messages = json_object_object_get(ctx->root, "messages");
+	json_object_clear(messages);
 	while (fgets(b, 4096, fp)) {
 		size_t n = strlen(b);
 		if (n == 1) {
@@ -114,7 +116,7 @@ ctx_t_err_t ctx_t_analyze_from_file(ctx_t* ctx, const char* filepath) {
 		if (b[n - 1] == '\n') {
 			buffer_append(data, b, n - 1, 1);
 			json_object* j = json_tokener_parse(data->data);
-			fprintf(stdout, "%s", json_object_to_json_string_ext(j, JSON_C_TO_STRING_PRETTY));
+			json_object_array_add(messages, j);
 			data->len = 0;
 		}
 		else {
