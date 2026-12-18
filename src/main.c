@@ -62,13 +62,13 @@ int main() {
 		ctx->res->done_reasoning = 0;
 		if (ctx->res->hastoolcall == 1) {
 			if (1) {
-				char* tool_r = ctx->tool_list[ctx->res->toolcall.id]
+				char* tool_r = ctx->res->toollist[ctx->res->toolcall.id]
 					->run(ctx->res->toolcall.para);
 				if (!tool_r)
 					return 0;
 				json_object* tp = ctx_make_tools_call(
 					ctx->res->toolcall.callid,
-					ctx->tool_list[ctx->res->toolcall.id]->name,
+					ctx->res->toollist[ctx->res->toolcall.id]->name,
 					ctx->res->toolcall.para->data
 				);
 				int e = ctx_append_tools_call(ctx->root, ctx->res->reasoning->data
