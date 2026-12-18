@@ -3,6 +3,7 @@ cmake_minimum_required(VERSION 3.20)
 project(shagent VERSION 1.0.0 LANGUAGES C)
 project(buffer VERSION 1.0.0 LANGUAGES C)
 project(ctx VERSION 1.0.0 LANGUAGES C)
+project(ctx_t VERSION 1.0.0 LANGUAGES C)
 
 find_package(CURL REQUIRED)
 find_package(json-c REQUIRED)
