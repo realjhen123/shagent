@@ -124,4 +124,5 @@ ctx_t_err_t ctx_t_analyze_from_file(ctx_t* ctx, const char* filepath) {
 		}
 	}
 	buffer_free(data);
+	return ctx_t_succeed;
 }
