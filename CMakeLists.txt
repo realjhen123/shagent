@@ -9,8 +9,10 @@ find_package(Threads REQUIRED)
 
 add_library(buffer STATIC "src/buffer.c")
 
+add_library(fs STATIC "src/fs.c")
+
 add_library(net STATIC "src/net.c")
-target_link_libraries(net PUBLIC CURL::libcurl json-c::json-c buffer)
+target_link_libraries(net PUBLIC CURL::libcurl json-c::json-c buffer fs)
 
 add_library(ctx STATIC "src/ctx.c")
 target_link_libraries(ctx PUBLIC json-c::json-c net)
