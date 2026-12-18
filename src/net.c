@@ -135,7 +135,7 @@ int sse_parse(void* c, void* userp) {
 		if (json_object_get_type(finish_reason) == json_type_string) {
 			char* f = json_object_get_string(finish_reason);
 			if (!strcmp(f, "stop")) {
-#ifdef defined(LLAMACPP)
+#ifdef LLAMACPP
 				json_object* timings = json_object_object_get(root, "timings");
 				llm_response_usage_t* t = &llm_response->usage;
 				llm_response_usage_analyze(timings, int, "cache_n", t->cache_n, ret, 500, sse_clean);
