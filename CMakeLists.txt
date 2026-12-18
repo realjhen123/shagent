@@ -23,6 +23,6 @@ target_link_libraries(ctx_t json-c::json-c)
 add_executable(shagent "src/main.c")
 target_link_libraries(shagent CURL::libcurl json-c::json-c Threads::Threads
 #   $<IF:$<TARGET_EXISTS:libuv::uv_a>,libuv::uv_a,libuv::uv>
-    buffer ctx net
+    buffer ctx net ctx_t
 )
 
