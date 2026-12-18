@@ -73,5 +73,5 @@ ctx_t_err_t ctx_t_reset_before_work(ctx_t* ctx) {
 	ctx->res->toolcall.id = -1;
 	free(ctx->res->toolcall.callid);
 	ctx->res->toolcall.callid = NULL;
-	return ctx;
+	return ctx_t_succeed;
 }
