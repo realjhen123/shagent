@@ -61,6 +61,7 @@ ctx_t_err_t ctx_t_reg_tool(ctx_t* ctx,tool_t* (*tool_reg_func)()) {
 	if (ctx->res->n_toollist >= ctx->tool_num)
 		return ctx_t_tool_max;
 	ctx->tool_list[ctx->res->n_toollist] = tool_reg_func();
+	ctx_reg_tool(ctx->root, *ctx->tool_list[ctx->res->n_toollist]);
 	ctx->res->n_toollist++;
 	return ctx_t_succeed;
 }
