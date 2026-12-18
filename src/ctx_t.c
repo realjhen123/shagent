@@ -2,7 +2,7 @@
 
 ctx_t_err_t ctx_t_init(ctx_t** ctx_r, int tool_num) {
 	ctx_t_err_t ret;
-	ctx_t* ctx = malloc(sizeof(ctx_t)); 
+	ctx_t* ctx = malloc(sizeof(ctx_t));
 	if (!ctx)
 		CTX_GOTO_ERR(malloc_err, err_clean_ctx);
 
@@ -17,16 +17,21 @@ ctx_t_err_t ctx_t_init(ctx_t** ctx_r, int tool_num) {
 	ctx->res = malloc(sizeof(llm_response_t));
 	if (!ctx->res)
 		CTX_GOTO_ERR(malloc_err, err_clean_sse);
-	
+
 	ctx->res->toolcall.callid = NULL;
 	ctx->res->content = NULL;
 	ctx->res->reasoning = NULL;
-	ctx->res->toolcall.para= NULL;
-	
-	ctx->res->toollist = malloc(sizeof(tool_t*) * tool_num);
-	if (!ctx->res->toollist)
-		CTX_GOTO_ERR(malloc_err, err_clean_res);
+	ctx->res->toolcall.para = NULL;
 
+	if (tool_num > 0) {
+		ctx->res->toollist = malloc(sizeof(tool_t*) * tool_num);
+		if (!ctx->res->toollist) {
+			CTX_GOTO_ERR(malloc_err, err_clean_res);
+		}
+	}
+	else {
+		ctx->res->toollist = NULL;
+	}
 	ctx->res->hastoolcall = 0;
 	ctx->res->n_toollist = 0;
 	ctx->res->done_reasoning = 0;
@@ -54,11 +59,12 @@ err_clean_sse:
 	free(ctx->sse);
 err_clean_ctx:
 	free(ctx);
+	return ret;
 }
 
 ctx_t_err_t ctx_t_reg_tool(ctx_t* ctx,tool_t* (*tool_reg_func)()) {
 	if (ctx->res->n_toollist >= ctx->res->max_tool_num)
-		return ctx_t_tool_max;
+		return ctx_t_out_of_range;
 	ctx->res->toollist[ctx->res->n_toollist] = tool_reg_func();
 	ctx_reg_tool(ctx->root, *ctx->res->toollist[ctx->res->n_toollist]);
 	ctx->res->n_toollist++;
@@ -72,4 +78,51 @@ ctx_t_err_t ctx_t_reset_before_work(ctx_t* ctx) {
 	ctx->res->toolcall.id = -1;
 	free(ctx->res->toolcall.callid);
 	ctx->res->toolcall.callid = NULL;
+	return ctx_t_succeed;
+}
+ctx_t_err_t ctx_t_save_to_file(ctx_t* ctx, const char* filepath) {
+	json_object* messages_obj = json_object_object_get(ctx->root, "messages");
+	size_t len = json_object_array_length(messages_obj);
+	FILE* fp = fopen(filepath, "w");
+	if (!fp)
+		return ctx_t_fopen_err;
+	for (int i = 0; i < len; i++) {
+		json_object* message = json_object_array_get_idx(messages_obj, i);
+		const char* s = json_object_to_json_string_ext(message, JSON_C_TO_STRING_PLAIN);
+		fprintf(fp, "%s\n", s);
+	}
+	return ctx_t_succeed;
+}
+//only replace ctx->root
+ctx_t_err_t ctx_t_analyze_from_file(ctx_t* ctx, const char* filepath) {
+	FILE* fp = fopen(filepath, "r");
+	if (!fp)
+		return ctx_t_fopen_err;
+
+	buffer* data = NULL;
+	buffer_err_t buf_er = buffer_init(&data, 4096);
+	if (buf_er != buffer_succeed)
+		return buf_er;
+	char b[4096];
+	json_object_object_add(ctx->root, "messages", json_object_new_array());
+	json_object* messages = json_object_object_get(ctx->root, "messages");
+	while (fgets(b, 4096, fp)) {
+		size_t n = strlen(b);
+		if (n == 1) {
+			if (b[0] == '\n'){
+				continue;
+			}
+		}
+		if (b[n - 1] == '\n') {
+			buffer_append(data, b, n - 1, 1);
+			json_object* j = json_tokener_parse(data->data);
+			json_object_array_add(messages, j);
+			data->len = 0;
+		}
+		else {
+			buffer_append(data, b, n, 0);
+		}
+	}
+	buffer_free(data);
+	return ctx_t_succeed;
 }

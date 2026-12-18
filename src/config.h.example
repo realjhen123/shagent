@@ -6,4 +6,4 @@
 
 //#define LLAMACPP
 //#define DEEPSEEK
-#define LLM_MODEL
+#define LLM_MODEL ""

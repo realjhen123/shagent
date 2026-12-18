@@ -7,7 +7,8 @@ typedef enum ctx_t_err_t {
 	ctx_t_succeed,
 	ctx_t_ctx_init_err,
 	ctx_t_malloc_err,
-	ctx_t_tool_max
+	ctx_t_out_of_range,
+	ctx_t_fopen_err
 }ctx_t_err_t;
 typedef struct ctx_t {
 	json_object* root;
@@ -18,4 +19,6 @@ typedef struct ctx_t {
 ctx_t_err_t ctx_t_init(ctx_t** ctx,int tool_num);
 ctx_t_err_t ctx_t_reg_tool(ctx_t* ctx, tool_t* (*tool_reg_func)());
 ctx_t_err_t ctx_t_reset_before_work(ctx_t* ctx);
+ctx_t_err_t ctx_t_save_to_file(ctx_t* ctx, const char* filepath); 
+ctx_t_err_t ctx_t_analyze_from_file(ctx_t* ctx, const char* filepath);
 #define CTX_GOTO_ERR(err_t, g_tag) do{ret = ctx_t_##err_t;goto g_tag;}while(0)

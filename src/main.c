@@ -10,6 +10,7 @@
 #include <locale.h>
 
 #include "buffer.h"
+#include "fs.h"
 #include "ctx.h"
 #include "net.h"
 #include "tool.h"
@@ -18,7 +19,11 @@
 int main() {
 	setlocale(LC_ALL, "");
 	ctx_t* ctx = NULL;
-	ctx_t_init(&ctx, 1);
+	ctx_t_err_t ctx_t_err = ctx_t_init(&ctx, 1);
+	if (ctx_t_err != ctx_t_succeed) {
+		fprintf(stdout, "[ERROR]ctx_t_err_t:%d\n%s %d", ctx_t_err, __FILE__, __LINE__);
+		return 0;
+	}
 	ctx_t_reg_tool(ctx, tool_bash_reg);
 	int ctx_n = 0;
 	int iswelcome = 1;
@@ -27,6 +32,7 @@ int main() {
 		if (ctx->res->hastoolcall == 0) {
 			if (!iswelcome)
 				fputc('\n', stdout);
+			fputc('>', stdout);
 			fflush(stdout);
 			fgets(input_str, 256, stdin);
 			input_str[strcspn(input_str, "\r\n")] = '\0';
@@ -47,10 +53,55 @@ int main() {
 				fprintf(stdout, "ctx: %d", ctx_n);
 				continue;
 			}
+			else if (!strcmp(input_str, "/save") || !strcmp(input_str, "/analyze") || !strcmp(input_str, "/load")) {
+				fs_mkdir_p(".shagent");
+				char fname[256] = {0};
+				while (!fs_is_valid_filename(fname)) {
+					fprintf(stdout, "session name:");
+					fgets(fname, sizeof(fname), stdin);
+					fname[strcspn(fname, "\r\n")] = '\0';
+				}
+				buffer* buf;
+				static const char* sf = ".shagent/";
+				static const char* se = ".jsonl";
+				buffer_init(&buf, 1024);
+				buffer_append(buf, sf, strlen(sf), 0);
+				buffer_append(buf, fname, strlen(fname), 0);
+				buffer_append(buf, se, strlen(se), 1);
+				if (!strcmp(input_str, "/save"))
+					ctx_t_save_to_file(ctx, buf->data);
+				else if (!strcmp(input_str, "/analyze") || !strcmp(input_str, "/load"))
+					ctx_t_analyze_from_file(ctx, buf->data);
+				buffer_free(buf);
+				continue;
+			}
+			else if (input_str[0] == '!') {
+				FILE* fp = popen(&input_str[1], "r");
+				if (!fp) {
+					perror("popen");
+					return 1;
+				}
+
+				char buf[256];
+				while (fgets(buf, sizeof(buf), fp) != NULL) {
+					fprintf(stdout,"%s", buf);
+				}
+
+				int status = pclose(fp);
+				if (status == -1) {
+					perror("pclose");
+					return 1;
+				}
+				continue;
+			}
 			ctx_append_messages(ctx->root, "user", input_str);
 		}
 		iswelcome = 0;
-		ctx_t_reset_before_work(ctx);
+		ctx_t_err = ctx_t_reset_before_work(ctx);
+		if (ctx_t_err != ctx_t_succeed) {
+			fprintf(stdout, "[ERROR]ctx_t_err_t:%d\n%s %d", ctx_t_err, __FILE__, __LINE__);
+			return 0;
+		}
 		chat(ctx->root, ctx->sse);
 		ctx_n = ctx_calc_n(ctx->res->usage);
 		ctx->res->done_reasoning = 0;
