@@ -22,8 +22,8 @@ add_library(ctx_t PUBLIC "src/ctx_t.c")
 target_link_libraries(ctx_t json-c::json-c ctx)
 
 add_executable(shagent "src/main.c")
-target_link_libraries(shagent CURL::libcurl json-c::json-c Threads::Threads
+target_link_libraries(shagent PRIVATE CURL::libcurl json-c::json-c Threads::Threads
 #   $<IF:$<TARGET_EXISTS:libuv::uv_a>,libuv::uv_a,libuv::uv>
-    PRIVATE ctx_t
+    ctx_t
 )
 
