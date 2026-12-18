@@ -10,6 +10,7 @@
 #include <locale.h>
 
 #include "buffer.h"
+#include "fs.h"
 #include "ctx.h"
 #include "net.h"
 #include "tool.h"
@@ -51,12 +52,25 @@ int main() {
 				fprintf(stdout, "ctx: %d", ctx_n);
 				continue;
 			}
-			else if (!strcmp(input_str, "/save")) {
-				ctx_t_save_to_file(ctx, "session.jsonl");
-				continue;
-			}
-			else if (!strcmp(input_str, "/analyze")) {
-				ctx_t_analyze_from_file(ctx, "session.jsonl");
+			else if (!strcmp(input_str, "/save") || !strcmp(input_str, "/analyze")) {
+				fs_mkdir_p(".shagent");
+				char fname[256];
+				while (fs_is_valid_filename(fname)) {
+					fprintf(stdout, "session name:");
+					fgets(fname, sizeof(fname), stdin);
+				}
+				buffer* buf;
+				static const char* sf = ".shagent";
+				static const char* se = ".jsonl";
+				buffer_init(&buf, 1024);
+				buffer_append(buf, sf, strlen(sf), 0);
+				buffer_append(buf, fname, strlen(fname), 0);
+				buffer_append(buf, se, strlen(se), 1);
+				if (!strcmp(input_str, "/save"))
+					ctx_t_save_to_file(ctx, buf->data);
+				else if (!strcmp(input_str, "/analyze"))
+					ctx_t_analyze_from_file(ctx, buf->data);
+				buffer_free(buf);
 				continue;
 			}
 			ctx_append_messages(ctx->root, "user", input_str);

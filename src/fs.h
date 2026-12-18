@@ -4,3 +4,4 @@ int fs_is_valid_filename(const char* name);
 int fs_mkdir_p(const char* path);
 int fs_encode_path_to_name(const char* path, char* out, size_t out_size);
 int fs_decode_name_to_path(const char* name, char* out, size_t out_size);
+char* fs_dir(void);

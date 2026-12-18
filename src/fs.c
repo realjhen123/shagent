@@ -3,8 +3,9 @@
 #include <string.h>
 #include <ctype.h>
 #include <stddef.h>
+#include <stdlib.h>
+#include <stdio.h>
 
-#define FILENAME_MAX_LEN 255
 
 #ifdef _WIN32
 #define IS_WIN 1
@@ -45,7 +46,7 @@ int fs_is_windows_reserved(const char* name, size_t len) {
 int fs_is_valid_filename(const char* name) {
 	if (!name) return 0;
 	size_t len = strlen(name);
-	if (len == 0 || len > FILENAME_MAX_LEN) return 0;
+	if (len == 0 || len > FILENAME_MAX) return 0;
 
 	if (len == 1 && name[0] == '.') return 0;
 	if (len == 2 && name[0] == '.' && name[1] == '.') return 0;
@@ -146,4 +147,24 @@ int fs_decode_name_to_path(const char* name, char* out, size_t out_size) {
 	}
 	out[j] = '\0';
 	return 1;
+}
+//need free
+char* fs_dir(void) {
+#ifdef _WIN32
+	return _getcwd(NULL, 0);
+#else
+	return getcwd(NULL, 0);
+#endif
+}
+const char* fs_input(const char* prompt_dir, const char* prompt_file) {
+	char* h =
+#ifdef _WIN32
+	getenv("USERPROFILE");
+#else
+	getenv("HOME");
+#endif
+	if (!h)
+		return NULL;
+
+
 }
