@@ -53,7 +53,7 @@ int main() {
 				fprintf(stdout, "ctx: %d", ctx_n);
 				continue;
 			}
-			else if (!strcmp(input_str, "/save") || !strcmp(input_str, "/analyze")) {
+			else if (!strcmp(input_str, "/save") || !strcmp(input_str, "/analyze") || !strcmp(input_str, "/load")) {
 				fs_mkdir_p(".shagent");
 				char fname[256] = {0};
 				while (!fs_is_valid_filename(fname)) {
@@ -70,7 +70,7 @@ int main() {
 				buffer_append(buf, se, strlen(se), 1);
 				if (!strcmp(input_str, "/save"))
 					ctx_t_save_to_file(ctx, buf->data);
-				else if (!strcmp(input_str, "/analyze"))
+				else if (!strcmp(input_str, "/analyze") || !strcmp(input_str, "/load"))
 					ctx_t_analyze_from_file(ctx, buf->data);
 				buffer_free(buf);
 				continue;
