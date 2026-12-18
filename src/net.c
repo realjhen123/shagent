@@ -160,7 +160,7 @@ int sse_parse(void* c, void* userp) {
 		}
 	
 	}
-	char* s = NULL;
+	const char* s = NULL;
 	json_object* content = json_object_object_get(delta, "content");
 	json_object* reasoning = json_object_object_get(delta, "reasoning_content");
 	json_object* tool_calls = json_object_object_get(delta, "tool_calls");

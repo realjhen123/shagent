@@ -23,7 +23,7 @@ void buffer_free(buffer* buf) {
 	free(buf);
 }
 
-buffer_err_t buffer_append(buffer* buf, void* data,
+buffer_err_t buffer_append(buffer* buf, const void* data,
 	const size_t size, int end_zero) {
 	if (!buf)
 		return buffer_null_pointer;
