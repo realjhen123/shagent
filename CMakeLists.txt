@@ -10,20 +10,20 @@ find_package(json-c REQUIRED)
 find_package(Threads REQUIRED)
 #find_package(libuv REQUIRED)
 
-add_library(buffer "src/buffer.c")
+add_library(buffer STATIC "src/buffer.c")
 
-add_library(net "src/net.c")
-target_link_libraries(net CURL::libcurl json-c::json-c)
+add_library(net PUBLIC "src/net.c")
+target_link_libraries(net CURL::libcurl json-c::json-c buffer)
 
-add_library(ctx "src/ctx.c")
-target_link_libraries(ctx json-c::json-c)
+add_library(ctx PUBLIC "src/ctx.c")
+target_link_libraries(ctx json-c::json-c net)
 
-add_library(ctx_t "src/ctx_t.c")
-target_link_libraries(ctx_t json-c::json-c)
+add_library(ctx_t PUBLIC "src/ctx_t.c")
+target_link_libraries(ctx_t json-c::json-c ctx)
 
 add_executable(shagent "src/main.c")
 target_link_libraries(shagent CURL::libcurl json-c::json-c Threads::Threads
 #   $<IF:$<TARGET_EXISTS:libuv::uv_a>,libuv::uv_a,libuv::uv>
-    buffer ctx net ctx_t
+    PRIVATE ctx_t
 )
 
