@@ -61,7 +61,7 @@ int main() {
 					fgets(fname, sizeof(fname), stdin);
 				}
 				buffer* buf;
-				static const char* sf = ".shagent";
+				static const char* sf = ".shagent/";
 				static const char* se = ".jsonl";
 				buffer_init(&buf, 1024);
 				buffer_append(buf, sf, strlen(sf), 0);
