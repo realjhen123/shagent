@@ -50,13 +50,7 @@ int main() {
 			ctx_append_messages(ctx->root, "user", input_str);
 		}
 		iswelcome = 0;
-		ctx->res->content->len = 0;
-		ctx->res->reasoning->len = 0;
-		ctx->res->toolcall.para->len = 0;
-		ctx->res->hastoolcall = 0;
-		ctx->res->toolcall.id = -1;
-		free(ctx->res->toolcall.callid);
-		ctx->res->toolcall.callid = NULL;
+		ctx_t_reset_before_work(ctx);
 		chat(ctx->root, ctx->sse);
 		ctx_n = ctx_calc_n(ctx->res->usage);
 		ctx->res->done_reasoning = 0;

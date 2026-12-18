@@ -64,3 +64,12 @@ ctx_t_err_t ctx_t_reg_tool(ctx_t* ctx,tool_t* (*tool_reg_func)()) {
 	ctx->res->n_toollist++;
 	return ctx_t_succeed;
 }
+ctx_t_err_t ctx_t_reset_before_work(ctx_t* ctx) {
+	ctx->res->content->len = 0;
+	ctx->res->reasoning->len = 0;
+	ctx->res->toolcall.para->len = 0;
+	ctx->res->hastoolcall = 0;
+	ctx->res->toolcall.id = -1;
+	free(ctx->res->toolcall.callid);
+	ctx->res->toolcall.callid = NULL;
+}
