@@ -1,25 +1,26 @@
 cmake_minimum_required(VERSION 3.20)
 
 project(shagent VERSION 1.0.0 LANGUAGES C)
-project(buffer VERSION 1.0.0 LANGUAGES C)
-project(ctx VERSION 1.0.0 LANGUAGES C)
 
 find_package(CURL REQUIRED)
 find_package(json-c REQUIRED)
 find_package(Threads REQUIRED)
 #find_package(libuv REQUIRED)
 
-add_library(buffer "src/buffer.c")
+add_library(buffer STATIC "src/buffer.c")
 
-add_library(net "src/net.c")
-target_link_libraries(net CURL::libcurl json-c::json-c)
+add_library(net STATIC "src/net.c")
+target_link_libraries(net PUBLIC CURL::libcurl json-c::json-c buffer)
 
-add_library(ctx "src/ctx.c")
-target_link_libraries(ctx json-c::json-c)
+add_library(ctx STATIC "src/ctx.c")
+target_link_libraries(ctx PUBLIC json-c::json-c net)
+
+add_library(ctx_t STATIC "src/ctx_t.c")
+target_link_libraries(ctx_t PUBLIC json-c::json-c ctx)
 
 add_executable(shagent "src/main.c")
-target_link_libraries(shagent CURL::libcurl json-c::json-c Threads::Threads
+target_link_libraries(shagent PRIVATE CURL::libcurl json-c::json-c Threads::Threads
 #   $<IF:$<TARGET_EXISTS:libuv::uv_a>,libuv::uv_a,libuv::uv>
-    buffer ctx net
+    ctx_t
 )
 

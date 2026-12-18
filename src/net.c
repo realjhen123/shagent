@@ -1,33 +1,16 @@
 #include "net.h"
 #include "config.h"
-void tool_call_print(tool_call_t t) {
-	fprintf(stdout, "\n\n[tool call]tool id:%d\n", t.id);
-	fprintf(stdout, "[tool call]tool call id:%s\n", t.callid);
-	fputs("[tool call]para:", stdout);
-	fwrite(t.para->data, 1, t.para->len, stdout);
-}
-void llm_response_timings_debug(llm_response_timings_t t) {
-	fprintf(stdout, "\nllm_response_timings\n");
-	fprintf(stdout, "cache_n:\t\t%d\n", t.cache_n);
-	fprintf(stdout, "prompt_n:\t\t%d\n", t.prompt_n);
-	fprintf(stdout, "prompt_ms:\t\t%.2f\n", t.prompt_ms);
-	fprintf(stdout, "prompt_per_token_ms:\t%.2f\n", t.prompt_per_token_ms);
-	fprintf(stdout, "prompt_per_second:\t%.2f\n", t.prompt_per_second);
-	fprintf(stdout, "predicted_n:\t\t%d\n", t.predicted_n);
-	fprintf(stdout, "predicted_ms:\t\t%.2f\n", t.predicted_ms);
-	fprintf(stdout, "predicted_per_token_ms:\t%.2f\n", t.predicted_per_token_ms);
-	fprintf(stdout, "predicted_per_second:\t%.2f\n", t.predicted_per_second);
-}
+
 size_t callback_sse(char* contents, size_t size, size_t nmemb, void* userp) {
 	const size_t srctotal = size * nmemb;
 	sse_t* sse = userp;
 	if (!sse)
-		return -1;
+		return CURL_WRITEFUNC_ERROR;
 
 	if (!sse->buf) {
 		sse->buf = malloc(sizeof(buffer));
 		if (!sse->buf)
-			return -1;
+			return CURL_WRITEFUNC_ERROR;
 		sse->buf->data = malloc(4096);
 		sse->buf->cap = 4096;
 		sse->buf->len = 0;
@@ -36,7 +19,7 @@ size_t callback_sse(char* contents, size_t size, size_t nmemb, void* userp) {
 	if (!sse->buf_free) {
 		sse->buf_free = malloc(sizeof(buffer));
 		if (!sse->buf_free)
-			return -1;
+			return CURL_WRITEFUNC_ERROR;
 		sse->buf_free->data = malloc(4096);
 		sse->buf_free->cap = 4096;
 		sse->buf_free->len = 0;
@@ -49,10 +32,10 @@ size_t callback_sse(char* contents, size_t size, size_t nmemb, void* userp) {
 		if (buffer_append(sse->buf, contents, srctotal, 1) == buffer_succeed)
 			return srctotal;
 		else
-			return -1;
+			return CURL_WRITEFUNC_ERROR;
 	}
 	if (buffer_append(sse->buf, contents, srctotal, 1) != buffer_succeed)
-		return -1;
+		return CURL_WRITEFUNC_ERROR;
 
 	char* data = sse->buf->data;
 	size_t len = sse->buf->len;
@@ -150,24 +133,34 @@ int sse_parse(void* c, void* userp) {
 	}
 	if (finish_reason) {
 		if (json_object_get_type(finish_reason) == json_type_string) {
-			char* f = json_object_get_string(finish_reason);
+			const char* f = json_object_get_string(finish_reason);
 			if (!strcmp(f, "stop")) {
+#ifdef LLAMACPP
 				json_object* timings = json_object_object_get(root, "timings");
-				llm_response_timings_t* t = &llm_response->timings;
-				llm_response_timings_analyze(timings, int, "cache_n", t->cache_n, ret, 80, sse_clean);
-				llm_response_timings_analyze(timings, int, "prompt_n", t->prompt_n, ret, 81, sse_clean);
-				llm_response_timings_analyze(timings, double, "prompt_ms", t->prompt_ms, ret, 82, sse_clean);
-				llm_response_timings_analyze(timings, double, "prompt_per_token_ms", t->prompt_per_token_ms, ret, 83, sse_clean);
-				llm_response_timings_analyze(timings, double, "prompt_per_second", t->prompt_per_second, ret, 84, sse_clean);
-				llm_response_timings_analyze(timings, int, "predicted_n", t->predicted_n, ret, 85, sse_clean);
-				llm_response_timings_analyze(timings, double, "predicted_ms", t->predicted_ms, ret, 86, sse_clean);
-				llm_response_timings_analyze(timings, double, "predicted_per_token_ms", t->predicted_per_token_ms, ret, 87, sse_clean);
-				llm_response_timings_analyze(timings, double, "predicted_per_second", t->predicted_per_second, ret, 88, sse_clean);
+				llm_response_usage_t* t = &llm_response->usage;
+				llm_response_usage_analyze(timings, int, "cache_n", t->cache_n, ret, 500, sse_clean);
+				llm_response_usage_analyze(timings, int, "prompt_n", t->prompt_n, ret, 501, sse_clean);
+				llm_response_usage_analyze(timings, double, "prompt_ms", t->prompt_ms, ret, 502, sse_clean);
+				llm_response_usage_analyze(timings, double, "prompt_per_token_ms", t->prompt_per_token_ms, ret, 503, sse_clean);
+				llm_response_usage_analyze(timings, double, "prompt_per_second", t->prompt_per_second, ret, 504, sse_clean);
+				llm_response_usage_analyze(timings, int, "predicted_n", t->predicted_n, ret, 505, sse_clean);
+				llm_response_usage_analyze(timings, double, "predicted_ms", t->predicted_ms, ret, 506, sse_clean);
+				llm_response_usage_analyze(timings, double, "predicted_per_token_ms", t->predicted_per_token_ms, ret, 507, sse_clean);
+				llm_response_usage_analyze(timings, double, "predicted_per_second", t->predicted_per_second, ret, 508, sse_clean);
+#elif defined(DEEPSEEK)
+				json_object* usage = json_object_object_get(root, "usage");
+				llm_response_usage_t* t = &llm_response->usage;
+				llm_response_usage_analyze(usage, int, "completion_tokens", t->completion_tokens, ret, 509, sse_clean);
+				llm_response_usage_analyze(usage, int, "prompt_tokens", t->prompt_tokens, ret, 510, sse_clean);
+				llm_response_usage_analyze(usage, int, "prompt_cache_hit_tokens", t->prompt_cache_hit_tokens, ret, 511, sse_clean);
+				llm_response_usage_analyze(usage, int, "prompt_cache_miss_tokens", t->prompt_cache_miss_tokens, ret, 512, sse_clean);
+				llm_response_usage_analyze(usage, int, "total_tokens", t->total_tokens, ret, 513, sse_clean);
+#endif
 			}
 		}
 	
 	}
-	char* s = NULL;
+	const char* s = NULL;
 	json_object* content = json_object_object_get(delta, "content");
 	json_object* reasoning = json_object_object_get(delta, "reasoning_content");
 	json_object* tool_calls = json_object_object_get(delta, "tool_calls");
@@ -264,14 +257,20 @@ sse_clean:
 	return ret;
 }
 int chat(json_object* context, sse_t* sse) {
+	struct curl_slist* headers = NULL;
+	headers = curl_slist_append(headers, "x-api-key: " API_KEY);
+	curl_slist_append(headers, "Authorization: Bearer " API_KEY);
+	curl_slist_append(headers, "Content-Type: application/json");
 	CURL* curl_ = curl_easy_init();
 	curl_easy_setopt(curl_, CURLOPT_URL, OPENAI_API_ROUTE);
+	curl_easy_setopt(curl_, CURLOPT_HTTPHEADER, headers);
 	curl_easy_setopt(curl_, CURLOPT_POST, 1L);
 	curl_easy_setopt(curl_, CURLOPT_POSTFIELDS, json_object_to_json_string(context));
 	curl_easy_setopt(curl_, CURLOPT_POSTFIELDSIZE, strlen(json_object_to_json_string(context)));
 	curl_easy_setopt(curl_, CURLOPT_WRITEFUNCTION, callback_sse);
 	curl_easy_setopt(curl_, CURLOPT_WRITEDATA, sse);
 	CURLcode res = curl_easy_perform(curl_);
+	curl_slist_free_all(headers);
 	curl_easy_cleanup(curl_);
 	//json_object* receive = json_tokener_parse(buf->data);
 	//return json_object_to_json_string_ext(receive, JSON_C_TO_STRING_COLOR | JSON_C_TO_STRING_PRETTY);

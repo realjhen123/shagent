@@ -2,13 +2,12 @@
 void* tool_bash_exec(void* arg) {
 #ifdef DEV_MODE
 	buffer* buf = arg;
-	char* s = malloc(64);
-	s = "here some file";
+	char* s = "here some file";
 	return s;
 #else
 	buffer* buf_ = arg;
 	json_object* command = json_tokener_parse(buf_->data);
-	char* cmd = json_object_get_string(json_object_object_get(command, "command"));
+	const char* cmd = json_object_get_string(json_object_object_get(command, "command"));
 	FILE* fp = popen(cmd, "r");
 	if (fp == NULL)
 		return NULL;
