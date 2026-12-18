@@ -1,0 +1,66 @@
+#include "ctx_t.h"
+
+ctx_t_err_t ctx_t_init(ctx_t** ctx_r, int tool_num) {
+	ctx_t_err_t ret;
+	ctx_t* ctx = malloc(sizeof(ctx_t)); 
+	if (!ctx)
+		CTX_GOTO_ERR(malloc_err, err_clean_ctx);
+
+	ctx->sse = malloc(sizeof(sse_t));
+	if (!ctx->sse)
+		CTX_GOTO_ERR(malloc_err, err_clean_ctx);
+
+	ctx->root = ctx_init(1, LLM_MODEL);
+	if (!ctx->root)
+		CTX_GOTO_ERR(ctx_init_err, err_clean_sse);
+
+	ctx->res = malloc(sizeof(llm_response_t));
+	if (!ctx->res)
+		CTX_GOTO_ERR(malloc_err, err_clean_sse);
+	
+	ctx->res->toolcall.callid = NULL;
+	ctx->res->content = NULL;
+	ctx->res->reasoning = NULL;
+	ctx->res->toolcall.para= NULL;
+	
+	ctx->tool_list = malloc(sizeof(tool_t*) * tool_num);
+	if (!ctx->tool_list)
+		CTX_GOTO_ERR(malloc_err, err_clean_res);
+
+	ctx->res->hastoolcall = 0;
+	ctx->res->n_toollist = 0;
+	ctx->res->done_reasoning = 0;
+	
+	buffer_err_t e = buffer_init(&ctx->res->content, 4096);
+	e |= buffer_init(&ctx->res->reasoning, 4096);
+	e |= buffer_init(&ctx->res->toolcall.para, 4096);
+	if (e)
+		CTX_GOTO_ERR(malloc_err, err_clean_res);
+	
+	ctx->sse->buf = NULL;
+	ctx->sse->buf_free = NULL;
+	ctx->sse->func = sse_parse;
+	ctx->sse->func_userp = ctx->res;
+	ctx->tool_num = tool_num;
+	*ctx_r = ctx;
+	return ctx_t_succeed;
+err_clean_res:
+	free(ctx->res->toolcall.para);
+	free(ctx->res->reasoning);
+	free(ctx->res->content);
+	free(ctx->res);
+err_clean_tool_list:
+	free(ctx->tool_list);
+err_clean_sse:
+	free(ctx->sse);
+err_clean_ctx:
+	free(ctx);
+}
+
+ctx_t_err_t ctx_t_reg_tool(ctx_t* ctx,tool_t* (*tool_reg_func)()) {
+	if (ctx->res->n_toollist >= ctx->tool_num)
+		return ctx_t_tool_max;
+	ctx->tool_list[ctx->res->n_toollist] = tool_reg_func();
+	ctx->res->n_toollist++;
+	return ctx_t_succeed;
+}

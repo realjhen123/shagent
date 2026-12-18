@@ -17,6 +17,9 @@ target_link_libraries(net CURL::libcurl json-c::json-c)
 add_library(ctx "src/ctx.c")
 target_link_libraries(ctx json-c::json-c)
 
+add_library(ctx_t "src/ctx_t.c")
+target_link_libraries(ctx_t json-c::json-c)
+
 add_executable(shagent "src/main.c")
 target_link_libraries(shagent CURL::libcurl json-c::json-c Threads::Threads
 #   $<IF:$<TARGET_EXISTS:libuv::uv_a>,libuv::uv_a,libuv::uv>

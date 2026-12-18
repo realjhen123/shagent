@@ -1,0 +1,21 @@
+#pragma once
+#include "ctx.h"
+#include "net.h"
+#include <json-c/json.h>
+
+typedef enum ctx_t_err_t {
+	ctx_t_succeed,
+	ctx_t_ctx_init_err,
+	ctx_t_malloc_err,
+	ctx_t_tool_max
+}ctx_t_err_t;
+typedef struct ctx_t {
+	json_object* root;
+	llm_response_t* res;
+	sse_t* sse;
+	tool_t** tool_list;
+	int tool_num;
+}ctx_t;
+
+ctx_t_err_t ctx_t_init(ctx_t* ctx,int tool_num);
+#define CTX_GOTO_ERR(err_t, g_tag) ret = ctx_t_##err_t;goto g_tag
