@@ -76,7 +76,7 @@ int main() {
 				continue;
 			}
 			else if (input_str[0] == '!') {
-				FILE* fp = popen(input_str[1], "r");
+				FILE* fp = popen(&input_str[1], "r");
 				if (!fp) {
 					perror("popen");
 					return 1;
