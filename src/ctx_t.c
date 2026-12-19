@@ -62,6 +62,10 @@ ctx_t_err_t ctx_t_init(ctx_t** ctx_r, int tool_num, int buf_num) {
 	*ctx_r = ctx;
 	return ctx_t_succeed;
 err_clean_res:
+	for (int i = 0; i < tool_num; i++) {
+		json_object_put(ctx->res->toollist[i]->tool);
+		free(ctx->res->toollist[i]);
+	}
 	free(ctx->res->toollist);
 	free(ctx->res->toolcall.para);
 	free(ctx->res->reasoning);
@@ -76,7 +80,27 @@ err_clean_ctx:
 	free(ctx);
 	return ret;
 }
-
+ctx_t_err_t ctx_t_free(ctx_t* ctx) {
+	buffer_free_list(ctx->tool_buf, ctx->res->max_tool_num);
+	for (int i = 0; i < ctx->res->max_tool_num; i++) {
+		json_object_put(ctx->res->toollist[i]->tool);
+		free(ctx->res->toollist[i]);
+	}
+	free(ctx->res->toollist);
+	buffer_free(ctx->sse->buf);
+	buffer_free(ctx->sse->buf_free);
+	free(ctx->name);
+	free(ctx->tool_buf);
+	free(ctx->res->toollist);
+	free(ctx->res->toolcall.para);
+	free(ctx->res->reasoning);
+	free(ctx->res->content);
+	free(ctx->res);
+	free(ctx->sse);
+	json_object_put(ctx->root);
+	free(ctx);
+	return ctx_t_succeed;
+}
 ctx_t_err_t ctx_t_reg_tool(ctx_t* ctx,tool_t* (*tool_reg_func)()) {
 	if (ctx->res->n_toollist >= ctx->res->max_tool_num)
 		return ctx_t_out_of_range;

@@ -18,6 +18,14 @@
 #include "tool/bash.h"
 #include "ctx_t.h"
 int main() {
+	{
+		// hello message
+		ctx_t* t = NULL;
+		ctx_t_init(&t, 0, 0);
+		ctx_append_messages(t->root, "system", "you are a friendly assistant, you need to say hello.");
+		chat(t->root, t->sse);
+		ctx_t_free
+	}
 	setlocale(LC_ALL, "");
 	ctx_t* ctx = NULL;
 	ctx_t_err_t ctx_t_err = ctx_t_init(&ctx, 1, 1);
@@ -60,7 +68,6 @@ int main() {
 			else if (str_compare_front(input_str, "/exit")) {
 				break;
 			}
-			
 			else if (str_compare_front(input_str, "/save") ||
 				str_compare_front(input_str, "/analyze") ||
 				str_compare_front(input_str, "/load")) {
