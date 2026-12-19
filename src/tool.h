@@ -9,7 +9,8 @@ typedef struct tool_t {
 	json_object* tool;
 	tool_name_id id;
 	char* name;
-	void* (*run)(void*);
+	//arg, userp
+	void* (*run)(void*, void*);
 }tool_t;
 
 typedef struct tool_call_t {

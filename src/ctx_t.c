@@ -1,15 +1,21 @@
 #include "ctx_t.h"
 
-ctx_t_err_t ctx_t_init(ctx_t** ctx_r, int tool_num) {
+ctx_t_err_t ctx_t_init(ctx_t** ctx_r, int tool_num, int buf_num) {
 	ctx_t_err_t ret;
 	ctx_t* ctx = malloc(sizeof(ctx_t));
 	if (!ctx)
 		CTX_GOTO_ERR(malloc_err, err_clean_ctx);
 	ctx->name = NULL;
 
+	if (buf_num <= 0)
+		ctx->buf = NULL;
+	ctx->buf = malloc(sizeof(buffer*) * buf_num);
+	if (!ctx->buf)
+		CTX_GOTO_ERR(malloc_err, err_clean_ctx);
+
 	ctx->sse = malloc(sizeof(sse_t));
 	if (!ctx->sse)
-		CTX_GOTO_ERR(malloc_err, err_clean_ctx);
+		CTX_GOTO_ERR(malloc_err, err_clean_buf);
 
 	ctx->root = ctx_init(1, LLM_MODEL);
 	if (!ctx->root)
@@ -59,6 +65,8 @@ err_clean_res:
 err_clean_sse:
 	free(ctx->sse);
 	json_object_put(ctx->root);
+err_clean_buf:
+	buffer_free_list(ctx->buf);
 err_clean_ctx:
 	free(ctx);
 	return ret;

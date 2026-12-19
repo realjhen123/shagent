@@ -1,44 +1,22 @@
 #pragma once
-void* tool_bash_exec(void* arg) {
-#ifdef DEV_MODE
+void* tool_bash_exec(void* arg,void* buf) {
+#ifndef DEV_MODE
 	buffer* buf = arg;
 	char* s = "here some file";
 	return s;
 #else
-	buffer* buf_ = arg;
-	json_object* command = json_tokener_parse(buf_->data);
+	json_object* command = json_tokener_parse(((buffer*)arg)->data);
 	const char* cmd = json_object_get_string(json_object_object_get(command, "command"));
 	FILE* fp = popen(cmd, "r");
 	if (fp == NULL)
 		return NULL;
-	size_t cap = 4096;
-	size_t len = 0;
-	char* out = malloc(cap);
-	if (out == NULL) {
-		pclose(fp);
-		return NULL;
-	}
-	out[0] = '\0';
-	char buf[4096];
+	char buf[1024];
+	((buffer*)buf)->len = 0;
 	while (fgets(buf, sizeof(buf), fp) != NULL) {
-		size_t n = strlen(buf);
-		if (len + n + 1 > cap) {
-			while (len + n + 1 > cap)
-				cap *= 2;
-			char* tmp = realloc(out, cap);
-			if (tmp == NULL) {
-				free(out);
-				pclose(fp);
-				return NULL;
-			}
-			out = tmp;
-		}
-		memcpy(out + len, buf, n);
-		len += n;
-		out[len] = '\0';
+		buffer_append((buffer*)buf, buf, strlen(buf), 1);
 	}
 	if (ferror(fp)) {
-		free(out);
+		((buffer*)buf)->len = 0;
 		pclose(fp);
 		return NULL;
 	}
@@ -50,7 +28,7 @@ void* tool_bash_exec(void* arg) {
 		else
 			*exit_code = -1;
 	}*/
-	return out;
+	return ((buffer*)buf)->data;
 #endif
 }
 // description by deepseek harness

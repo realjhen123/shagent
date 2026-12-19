@@ -19,12 +19,13 @@
 int main() {
 	setlocale(LC_ALL, "");
 	ctx_t* ctx = NULL;
-	ctx_t_err_t ctx_t_err = ctx_t_init(&ctx, 1);
+	ctx_t_err_t ctx_t_err = ctx_t_init(&ctx, 1, 1);
 	if (ctx_t_err != ctx_t_succeed) {
 		fprintf(stdout, "[ERROR]ctx_t_err_t:%d\n%s %d", ctx_t_err, __FILE__, __LINE__);
 		return 0;
 	}
 	ctx_t_reg_tool(ctx, tool_bash_reg);
+	buffer_init(&ctx->tool_buf[bash], 4096);
 	int ctx_n = 0;
 	int iswelcome = 1;
 	int hasCommand = 0;
@@ -150,7 +151,7 @@ int main() {
 		if (ctx->res->hastoolcall == 1) {
 			if (ctx->res->toolcall.id != -1) {
 				char* tool_r = ctx->res->toollist[ctx->res->toolcall.id]
-					->run(ctx->res->toolcall.para);
+					->run(ctx->res->toolcall.para, ctx->tool_buf[ctx->res->toolcall.id]);
 				if (!tool_r)
 					return 0;
 				json_object* tp = ctx_make_tools_call(

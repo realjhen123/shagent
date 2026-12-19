@@ -15,9 +15,10 @@ typedef struct ctx_t {
 	llm_response_t* res;
 	sse_t* sse;
 	buffer* name;
+	buffer** tool_buf;
 }ctx_t;
 
-ctx_t_err_t ctx_t_init(ctx_t** ctx,int tool_num);
+ctx_t_err_t ctx_t_init(ctx_t** ctx,int tool_num,int buf_num);
 ctx_t_err_t ctx_t_reg_tool(ctx_t* ctx, tool_t* (*tool_reg_func)());
 ctx_t_err_t ctx_t_reset_before_work(ctx_t* ctx);
 ctx_t_err_t ctx_t_save_to_file(ctx_t* ctx, const char* filepath); 
