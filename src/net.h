@@ -2,7 +2,6 @@
 #include "buffer.h"
 #include "tool.h"
 #include "ctx.h"
-#include "ctx_t.h"
 #include <curl/curl.h>
 #include <json-c/json.h>
 //buf & buf_free will malloc on callback_sse
