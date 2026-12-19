@@ -124,6 +124,15 @@ int main() {
 				fputs("DONE\n", stdout);
 				continue;
 			}
+			else if (str_compare_front(input_str, "/append")) {
+				char role[16];
+				char content[1024];
+				fputs("role:", stdout);
+				fgets(role, 16, stdin);
+				fputs("content:", stdout);
+				fgets(content, 1024, stdin);
+				ctx_append_messages(ctx->root, role, content);
+			}
 			else if (input_str[0] == '!') {
 #ifdef __linux__
 				FILE* fp = popen(&input_str[1], "r");
