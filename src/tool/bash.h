@@ -8,10 +8,10 @@ void* tool_bash_exec(void* arg,void* buf) {
 	FILE* fp = popen(cmd, "r");
 	if (fp == NULL)
 		return NULL;
-	char buf[1024];
+	char buf_[1024];
 	((buffer*)buf)->len = 0;
-	while (fgets(buf, sizeof(buf), fp) != NULL) {
-		buffer_append((buffer*)buf, buf, strlen(buf), 1);
+	while (fgets(buf_, sizeof(buf_), fp) != NULL) {
+		buffer_append((buffer*)buf, buf_, strlen(buf_), 1);
 	}
 	if (ferror(fp)) {
 		((buffer*)buf)->len = 0;
