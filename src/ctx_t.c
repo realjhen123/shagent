@@ -67,9 +67,9 @@ err_clean_res:
 		free(ctx->res->toollist[i]);
 	}
 	free(ctx->res->toollist);
-	free(ctx->res->toolcall.para);
-	free(ctx->res->reasoning);
-	free(ctx->res->content);
+	buffer_free(ctx->res->toolcall.para);
+	buffer_free(ctx->res->reasoning);
+	buffer_free(ctx->res->content);
 	free(ctx->res);
 err_clean_sse:
 	free(ctx->sse);
