@@ -257,7 +257,7 @@ sse_clean:
 	json_object_put(root);
 	return ret;
 }
-int chat(ctx_t* ctx) {
+int chat(json_object* context, sse_t* sse) {
 	struct curl_slist* headers = NULL;
 	headers = curl_slist_append(headers, "x-api-key: " API_KEY);
 	curl_slist_append(headers, "Authorization: Bearer " API_KEY);
@@ -266,10 +266,10 @@ int chat(ctx_t* ctx) {
 	curl_easy_setopt(curl_, CURLOPT_URL, OPENAI_API_ROUTE);
 	curl_easy_setopt(curl_, CURLOPT_HTTPHEADER, headers);
 	curl_easy_setopt(curl_, CURLOPT_POST, 1L);
-	curl_easy_setopt(curl_, CURLOPT_POSTFIELDS, json_object_to_json_string(ctx->root));
-	curl_easy_setopt(curl_, CURLOPT_POSTFIELDSIZE, strlen(json_object_to_json_string(ctx->root)));
+	curl_easy_setopt(curl_, CURLOPT_POSTFIELDS, json_object_to_json_string(context));
+	curl_easy_setopt(curl_, CURLOPT_POSTFIELDSIZE, strlen(json_object_to_json_string(context)));
 	curl_easy_setopt(curl_, CURLOPT_WRITEFUNCTION, callback_sse);
-	curl_easy_setopt(curl_, CURLOPT_WRITEDATA, ctx->sse);
+	curl_easy_setopt(curl_, CURLOPT_WRITEDATA, sse);
 	CURLcode res = curl_easy_perform(curl_);
 	curl_slist_free_all(headers);
 	curl_easy_cleanup(curl_);

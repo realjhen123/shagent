@@ -34,5 +34,5 @@ typedef enum sse_parse_err_t {
 	sse_parse_json_analyze_delta_error
 }sse_parse_err_t;
 int sse_parse(void* c, void* userp);
-int chat(ctx_t* ctx);
+int chat(json_object* context, sse_t* sse);
 void tool_call_print(tool_call_t t);
