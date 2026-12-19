@@ -2,6 +2,7 @@
 #include "buffer.h"
 #include "tool.h"
 #include "ctx.h"
+#include "ctx_t.h"
 #include <curl/curl.h>
 #include <json-c/json.h>
 //buf & buf_free will malloc on callback_sse
@@ -34,5 +35,5 @@ typedef enum sse_parse_err_t {
 	sse_parse_json_analyze_delta_error
 }sse_parse_err_t;
 int sse_parse(void* c, void* userp);
-int chat(json_object* context, sse_t* sse);
+int chat(ctx_t* ctx);
 void tool_call_print(tool_call_t t);
