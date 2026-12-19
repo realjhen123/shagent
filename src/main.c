@@ -149,22 +149,7 @@ int main() {
 		ctx_n = ctx_calc_n(ctx->res->usage);
 		ctx->res->done_reasoning = 0;
 		if (ctx->res->hastoolcall == 1) {
-			if (ctx->res->toolcall.id != -1) {
-				char* tool_r = ctx->res->toollist[ctx->res->toolcall.id]
-					->run(ctx->res->toolcall.para, ctx->tool_buf[ctx->res->toolcall.id]);
-				if (!tool_r)
-					return 0;
-				json_object* tp = ctx_make_tools_call(
-					ctx->res->toolcall.callid,
-					ctx->res->toollist[ctx->res->toolcall.id]->name,
-					ctx->res->toolcall.para->data
-				);
-				int e = ctx_append_tools_call(ctx->root, ctx->res->reasoning->data
-					, tp, ctx->res->toolcall.callid);
-				json_object_put(tp);
-
-				e = ctx_append_tool_result(ctx->root, ctx->res->toolcall.callid, tool_r);
-			}
+			ctx_t_toolrun(ctx);
 		}
 		else {
 			ctx_append_messages(ctx->root, "assistant", ctx->res->content->data);

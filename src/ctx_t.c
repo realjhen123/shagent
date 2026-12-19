@@ -32,8 +32,13 @@ ctx_t_err_t ctx_t_init(ctx_t** ctx_r, int tool_num, int buf_num) {
 
 	if (tool_num > 0) {
 		ctx->res->toollist = malloc(sizeof(tool_t*) * tool_num);
-		if (!ctx->res->toollist) {
+		if (!ctx->res->toollist)
 			CTX_GOTO_ERR(malloc_err, err_clean_res);
+		for (int i = 0; i < tool_num; i++) {
+			ctx->res->toollist[i]->id = NULL;
+			ctx->res->toollist[i]->name = NULL;
+			ctx->res->toollist[i]->run = NULL;
+			ctx->res->toollist[i]->tool = NULL;
 		}
 	}
 	else {
@@ -134,5 +139,31 @@ ctx_t_err_t ctx_t_analyze_from_file(ctx_t* ctx, const char* filepath) {
 		}
 	}
 	buffer_free(data);
+	return ctx_t_succeed;
+}
+ctx_t_err_t ctx_t_toolrun(ctx_t* ctx) {
+	if (ctx->res->toolcall.id > ctx->res->max_tool_num)
+		return ctx_t_toolrun_id_out_of_range;
+
+	char* tool_r = ctx->res->toollist[ctx->res->toolcall.id]
+		->run(ctx->res->toolcall.para, ctx->tool_buf[ctx->res->toolcall.id]);
+
+	if (!tool_r)
+		return ctx_t_toolrun_run_func_is_null;
+
+	json_object* tp = ctx_make_tools_call(
+		ctx->res->toolcall.callid,
+		ctx->res->toollist[ctx->res->toolcall.id]->name,
+		ctx->res->toolcall.para->data
+	);
+
+	int e = ctx_append_tools_call(ctx->root, ctx->res->reasoning->data
+		, tp, ctx->res->toolcall.callid);
+	json_object_put(tp);
+
+	e = ctx_append_tool_result(ctx->root, ctx->res->toolcall.callid, tool_r);
+	if (e != 0)
+		return ctx_t_toolrun_error;
+
 	return ctx_t_succeed;
 }
