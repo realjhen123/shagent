@@ -90,7 +90,7 @@ int run_cmd_to_buffer(const char* cmd, int timeout_ms, buffer* buf,
 		if (pr > 0) {
 			ssize_t n;
 			while ((n = read(pfd[0], tmp, sizeof tmp)) > 0) {
-				buffer_append(buf, tmp, (size_t)n, 1);
+				buffer_append(buf, tmp, (size_t)n, 0);
 			}
 			if (n == 0)
 				pipe_eof = 1;
