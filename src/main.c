@@ -66,7 +66,7 @@ int main() {
 				fs_mkdir_p(".shagent");
 				char fname[256] = { 0 };
 				if (s) {
-					if (s - &input_str >= 1) {
+					if (strlen(s) >= 1) {
 						++s;
 					}
 					if (fs_is_valid_filename(s))
