@@ -1,5 +1,5 @@
 #pragma once
-#define _GNU_SOURCE
+
 #ifdef __linux__
 
 #include <unistd.h>
