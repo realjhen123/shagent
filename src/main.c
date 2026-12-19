@@ -134,6 +134,7 @@ int main() {
 				role[strcspn(role, "\r\n")] = '\0';
 				content[strcspn(content, "\r\n")] = '\0';
 				ctx_append_messages(ctx->root, role, content);
+				continue;
 			}
 			else if (input_str[0] == '!') {
 #ifdef __linux__
