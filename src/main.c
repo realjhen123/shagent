@@ -36,27 +36,35 @@ int main() {
 			fflush(stdout);
 			fgets(input_str, 256, stdin);
 			input_str[strcspn(input_str, "\r\n")] = '\0';
-			if (!strcmp(input_str, "/ctx")) {
+			if (str_compare_front(input_str,"/ctx")) {
 				fputs(json_object_to_json_string_ext(ctx->root, JSON_C_TO_STRING_COLOR | JSON_C_TO_STRING_PRETTY), stdout);
 				fputc('\n', stdout);
 				fflush(stdout);
 				continue;
 			}
-			else if (!strcmp(input_str, "/token")) {
+			else if (str_compare_front(input_str, "/token")) {
 				llm_response_usage_debug(ctx->res->usage);
 				continue;
 			}
-			else if (!strcmp(input_str, "/exit")) {
+			else if (str_compare_front(input_str, "/exit")) {
 				break;
 			}
-			else if (!strcmp(input_str, "/ctxuse")) {
+			else if (str_compare_front(input_str, "/ctxuse")) {
 				fprintf(stdout, "ctx: %d", ctx_n);
 				continue;
 			}
-			else if (!strcmp(input_str, "/save") || !strcmp(input_str, "/analyze") || !strcmp(input_str, "/load")) {
+			else if (str_compare_front(input_str, "/save") ||
+				str_compare_front(input_str, "/analyze") ||
+				str_compare_front(input_str, "/load")) {
+				char* s = strchr(input_str, ' ');
+				int tag_need_input_fname = 1;
 				fs_mkdir_p(".shagent");
-				char fname[256] = {0};
-				while (!fs_is_valid_filename(fname)) {
+				char fname[256] = { 0 };
+				if (s) {
+					if (fs_is_valid_filename(s))
+						tag_need_input_fname = 0;
+				}
+				while (!fs_is_valid_filename(fname) && tag_need_input_fname) {
 					fprintf(stdout, "session name:");
 					fgets(fname, sizeof(fname), stdin);
 					fname[strcspn(fname, "\r\n")] = '\0';
@@ -66,7 +74,10 @@ int main() {
 				static const char* se = ".jsonl";
 				buffer_init(&buf, 1024);
 				buffer_append(buf, sf, strlen(sf), 0);
-				buffer_append(buf, fname, strlen(fname), 0);
+				if (tag_need_input_fname)
+					buffer_append(buf, fname, strlen(fname), 0);
+				else
+					buffer_append(buf, s, strlen(s), 0);
 				buffer_append(buf, se, strlen(se), 1);
 				if (!strcmp(input_str, "/save"))
 					ctx_t_save_to_file(ctx, buf->data);
@@ -94,6 +105,9 @@ int main() {
 					return 1;
 				}
 #endif
+				continue;
+			}
+			else if (input_str[0] == '/') {
 				continue;
 			}
 			ctx_append_messages(ctx->root, "user", input_str);

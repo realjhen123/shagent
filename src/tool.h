@@ -18,3 +18,4 @@ typedef struct tool_call_t {
 	buffer* para;
 }tool_call_t;
 
+#define str_compare_front(str1, str2) (!strncmp((str1),(str2),strlen(str2)))
