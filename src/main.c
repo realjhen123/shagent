@@ -165,10 +165,6 @@ int main() {
 				json_object_put(tp);
 
 				e = ctx_append_tool_result(ctx->root, ctx->res->toolcall.callid, tool_r);
-				// for DEV_MODE, every tool will return const char*
-#ifndef DEV_MODE
-				free(tool_r);
-#endif
 			}
 		}
 		else {
