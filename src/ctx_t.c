@@ -35,7 +35,7 @@ ctx_t_err_t ctx_t_init(ctx_t** ctx_r, int tool_num, int buf_num) {
 		if (!ctx->res->toollist)
 			CTX_GOTO_ERR(malloc_err, err_clean_res);
 		for (int i = 0; i < tool_num; i++) {
-			ctx->res->toollist[i]->id = NULL;
+			ctx->res->toollist[i]->id = -1;
 			ctx->res->toollist[i]->name = NULL;
 			ctx->res->toollist[i]->run = NULL;
 			ctx->res->toollist[i]->tool = NULL;
