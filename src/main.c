@@ -84,9 +84,9 @@ int main() {
 				else
 					buffer_append(buf, s, strlen(s), 0);
 				buffer_append(buf, se, strlen(se), 1);
-				if (!strcmp(input_str, "/save"))
+				if (str_compare_front(input_str, "/save"))
 					ctx_t_save_to_file(ctx, buf->data);
-				else if (!strcmp(input_str, "/analyze") || !strcmp(input_str, "/load"))
+				else if (str_compare_front(input_str, "/load") || str_compare_front(input_str, "/load"))
 					ctx_t_analyze_from_file(ctx, buf->data);
 				buffer_free(buf);
 				continue;
