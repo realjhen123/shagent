@@ -40,7 +40,7 @@ ctx_t_err_t ctx_t_init(ctx_t** ctx_r, int tool_num, int buf_num) {
 	}
 	ctx->res->hastoolcall = 0;
 	ctx->res->n_toollist = 0;
-	ctx->res->done_reasoning = 0;
+	ctx->res->done_reasoning = 1;
 
 	buffer_err_t e = buffer_init(&ctx->res->content, 4096);
 	e |= buffer_init(&ctx->res->reasoning, 4096);
