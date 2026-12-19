@@ -35,7 +35,7 @@ int main() {
 		fprintf(stdout, "[ERROR]ctx_t_err_t:%d\n%s %d", ctx_t_err, __FILE__, __LINE__);
 		return 0;
 	}
-	ctx_t_think_effect(ctx, "medium");
+	ctx_t_think_effect(ctx, "high");
 	ctx_t_reg_tool(ctx, tool_bash_reg);
 	buffer_init(&ctx->tool_buf[bash], 4096);
 	int ctx_n = 0;
