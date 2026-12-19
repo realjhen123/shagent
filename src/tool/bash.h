@@ -1,6 +1,6 @@
 #pragma once
 void* tool_bash_exec(void* arg,void* buf) {
-#ifndef DEV_MODE
+#ifdef DEV_MODE
 	buffer* buf = arg;
 	char* s = "here some file";
 	return s;
