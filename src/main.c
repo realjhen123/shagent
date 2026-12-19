@@ -27,15 +27,20 @@ int main() {
 	ctx_t_reg_tool(ctx, tool_bash_reg);
 	int ctx_n = 0;
 	int iswelcome = 1;
+	int hasCommand = 0;
 	do {
 		char input_str[512];
 		if (ctx->res->hastoolcall == 0) {
-			if (!iswelcome)
+			if (!iswelcome && !hasCommand)
 				fputc('\n', stdout);
 			fputc('>', stdout);
 			fflush(stdout);
 			fgets(input_str, 256, stdin);
 			input_str[strcspn(input_str, "\r\n")] = '\0';
+			if (input_str[0] == '/' || input_str[0] == '!')
+				hasCommand == 1;
+			else
+				hasCommand == 0;
 			if (str_compare_front(input_str,"/ctx")) {
 				fputs(json_object_to_json_string_ext(ctx->root, JSON_C_TO_STRING_COLOR | JSON_C_TO_STRING_PRETTY), stdout);
 				fputc('\n', stdout);
