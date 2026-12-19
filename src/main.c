@@ -22,9 +22,10 @@ int main() {
 		// hello message
 		ctx_t* t = NULL;
 		ctx_t_init(&t, 0, 0);
-		ctx_append_messages(t->root, "system", "you are a friendly assistant, you need to say hello.");
+		ctx_append_messages(t->root, "system", "you are a friendly assistant, you need to say hello in simple and short.");
 		chat(t->root, t->sse);
 		ctx_t_free(t);
+		fputc('\n', stdout);
 	}
 	setlocale(LC_ALL, "");
 	ctx_t* ctx = NULL;
