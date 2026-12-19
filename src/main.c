@@ -38,9 +38,9 @@ int main() {
 			fgets(input_str, 256, stdin);
 			input_str[strcspn(input_str, "\r\n")] = '\0';
 			if (input_str[0] == '/' || input_str[0] == '!')
-				hasCommand == 1;
+				hasCommand = 1;
 			else
-				hasCommand == 0;
+				hasCommand = 0;
 			if (str_compare_front(input_str,"/ctx")) {
 				fputs(json_object_to_json_string_ext(ctx->root, JSON_C_TO_STRING_COLOR | JSON_C_TO_STRING_PRETTY), stdout);
 				fputc('\n', stdout);
