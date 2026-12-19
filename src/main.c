@@ -74,17 +74,17 @@ int main() {
 					}
 				}
 				else {
-					buffer_init(ctx->name, 256);
+					buffer_init(&ctx->name, 256);
 					s = strchr(input_str, ' ');
 				}
 				fs_mkdir_p(".shagent");
 				char fname[256] = { 0 };
-				if (s) {
+				if (s && tag_need_input_fname) {
 					if (strlen(s) >= 1)
 						++s;
 					if (fs_is_valid_filename(s)) {
 						ctx->name->len = 0;
-						buffer_append(ctx->name->data, s, strlen(s), 1);
+						buffer_append(ctx->name, s, strlen(s), 1);
 						tag_need_input_fname = 0;
 					}
 				}
@@ -100,7 +100,7 @@ int main() {
 				buffer_append(buf, sf, strlen(sf), 0);
 				if (tag_need_input_fname) {
 					buffer_append(buf, fname, strlen(fname), 0);
-					buffer_append(ctx->name->data, fname, strlen(fname), 1);
+					buffer_append(ctx->name, fname, strlen(fname), 1);
 				}
 				else
 					buffer_append(buf, s, strlen(s), 0);
