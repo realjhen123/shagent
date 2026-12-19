@@ -1,6 +1,7 @@
 #pragma once
-#ifdef __linux__
 #define _GNU_SOURCE
+#ifdef __linux__
+
 #include <unistd.h>
 #include <fcntl.h>
 #include <errno.h>
