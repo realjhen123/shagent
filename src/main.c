@@ -76,6 +76,7 @@ int main() {
 				continue;
 			}
 			else if (input_str[0] == '!') {
+#ifdef __linux__
 				FILE* fp = popen(&input_str[1], "r");
 				if (!fp) {
 					perror("popen");
@@ -92,6 +93,7 @@ int main() {
 					perror("pclose");
 					return 1;
 				}
+#endif
 				continue;
 			}
 			ctx_append_messages(ctx->root, "user", input_str);
