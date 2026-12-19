@@ -64,7 +64,7 @@ int main() {
 			else if (str_compare_front(input_str, "/save") ||
 				str_compare_front(input_str, "/analyze") ||
 				str_compare_front(input_str, "/load")) {
-				char* s = NULL;
+				char* s = strchr(input_str, ' ');;
 				int tag_need_input_fname = 1;
 				int hascache = 0;
 				if (ctx->name) {
@@ -77,7 +77,6 @@ int main() {
 				}
 				else {
 					buffer_init(&ctx->name, 256);
-					s = strchr(input_str, ' ');
 				}
 				fs_mkdir_p(".shagent");
 				char fname[256] = { 0 };
