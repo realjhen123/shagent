@@ -1,9 +1,7 @@
 #pragma once
 void* tool_bash_exec(void* arg,void* buf) {
 #ifdef DEV_MODE
-	buffer* buf = arg;
-	char* s = "here some file";
-	return s;
+	return "you aren't have bash, here DEV_MODE";
 #else
 	json_object* command = json_tokener_parse(((buffer*)arg)->data);
 	const char* cmd = json_object_get_string(json_object_object_get(command, "command"));
