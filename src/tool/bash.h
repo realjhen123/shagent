@@ -75,8 +75,7 @@ Run commands in a bash shell\\n\
 Make at most one tool call per response;\
 if multiple steps are needed, call one tool and wait for its result before proceeding,\
 and never make parallel or batch tool calls.\
-The bash tool only receive stdout, if you need to receive stderr, append 2>&1 on shell\
-especially compiler\
+The bash tool only receive stdout append 2>&1 on shell anytime\
 \",\"parameters\":{\
 \"type\":\"object\",\
 \"properties\":{\
