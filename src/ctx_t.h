@@ -13,6 +13,12 @@ typedef enum ctx_t_err_t {
 	ctx_t_toolrun_run_func_is_null,
 	ctx_t_toolrun_error
 }ctx_t_err_t;
+typedef struct llm_model_t {
+	const char* name;
+	const char* url;
+	const char* apikey;
+	const char* thinkeffect;
+}llm_model_t;
 typedef struct ctx_t {
 	json_object* root;
 	llm_response_t* res;
