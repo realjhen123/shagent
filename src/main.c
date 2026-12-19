@@ -55,7 +55,7 @@ int main() {
 			else
 				hasCommand = 0;
 			if (str_compare_front(input_str, "/ctxuse")) {
-				fprintf(stdout, "ctx: %d", ctx_n);
+				fprintf(stdout, "ctx: %d\n", ctx_n);
 				continue;
 			}
 			else if (str_compare_front(input_str,"/ctx")) {
@@ -121,6 +121,7 @@ int main() {
 				else if (str_compare_front(input_str, "/load") || str_compare_front(input_str, "/load"))
 					ctx_t_analyze_from_file(ctx, buf->data);
 				buffer_free(buf);
+				fputs("DONE\n", stdout);
 				continue;
 			}
 			else if (input_str[0] == '!') {
@@ -145,6 +146,7 @@ int main() {
 				continue;
 			}
 			else if (input_str[0] == '/') {
+				fputs("No-op\n", stdout);
 				continue;
 			}
 			ctx_append_messages(ctx->root, "user", input_str);
