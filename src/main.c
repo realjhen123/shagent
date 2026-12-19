@@ -41,7 +41,11 @@ int main() {
 				hasCommand = 1;
 			else
 				hasCommand = 0;
-			if (str_compare_front(input_str,"/ctx")) {
+			if (str_compare_front(input_str, "/ctxuse")) {
+				fprintf(stdout, "ctx: %d", ctx_n);
+				continue;
+			}
+			else if (str_compare_front(input_str,"/ctx")) {
 				fputs(json_object_to_json_string_ext(ctx->root, JSON_C_TO_STRING_COLOR | JSON_C_TO_STRING_PRETTY), stdout);
 				fputc('\n', stdout);
 				fflush(stdout);
@@ -54,10 +58,7 @@ int main() {
 			else if (str_compare_front(input_str, "/exit")) {
 				break;
 			}
-			else if (str_compare_front(input_str, "/ctxuse")) {
-				fprintf(stdout, "ctx: %d", ctx_n);
-				continue;
-			}
+			
 			else if (str_compare_front(input_str, "/save") ||
 				str_compare_front(input_str, "/analyze") ||
 				str_compare_front(input_str, "/load")) {
