@@ -34,12 +34,6 @@ ctx_t_err_t ctx_t_init(ctx_t** ctx_r, int tool_num, int buf_num) {
 		ctx->res->toollist = malloc(sizeof(tool_t*) * tool_num);
 		if (!ctx->res->toollist)
 			CTX_GOTO_ERR(malloc_err, err_clean_res);
-		for (int i = 0; i < tool_num; i++) {
-			ctx->res->toollist[i]->id = -1;
-			ctx->res->toollist[i]->name = NULL;
-			ctx->res->toollist[i]->run = NULL;
-			ctx->res->toollist[i]->tool = NULL;
-		}
 	}
 	else {
 		ctx->res->toollist = NULL;
@@ -62,10 +56,6 @@ ctx_t_err_t ctx_t_init(ctx_t** ctx_r, int tool_num, int buf_num) {
 	*ctx_r = ctx;
 	return ctx_t_succeed;
 err_clean_res:
-	for (int i = 0; i < tool_num; i++) {
-		json_object_put(ctx->res->toollist[i]->tool);
-		free(ctx->res->toollist[i]);
-	}
 	free(ctx->res->toollist);
 	buffer_free(ctx->res->toolcall.para);
 	buffer_free(ctx->res->reasoning);
@@ -91,7 +81,6 @@ ctx_t_err_t ctx_t_free(ctx_t* ctx) {
 	buffer_free(ctx->sse->buf_free);
 	free(ctx->name);
 	free(ctx->tool_buf);
-	free(ctx->res->toollist);
 	free(ctx->res->toolcall.para);
 	free(ctx->res->reasoning);
 	free(ctx->res->content);
