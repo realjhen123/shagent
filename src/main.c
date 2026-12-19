@@ -22,6 +22,7 @@ int main() {
 		// hello message
 		ctx_t* t = NULL;
 		ctx_t_init(&t, 0, 0);
+		ctx_t_think_effect(t, "off");
 		ctx_append_messages(t->root, "system", "you are a friendly assistant, you need to say hello in simple and short.");
 		chat(t->root, t->sse);
 		ctx_t_free(t);
@@ -29,6 +30,7 @@ int main() {
 	}
 	setlocale(LC_ALL, "");
 	ctx_t* ctx = NULL;
+	ctx_t_think_effect(ctx, "medium");
 	ctx_t_err_t ctx_t_err = ctx_t_init(&ctx, 1, 1);
 	if (ctx_t_err != ctx_t_succeed) {
 		fprintf(stdout, "[ERROR]ctx_t_err_t:%d\n%s %d", ctx_t_err, __FILE__, __LINE__);

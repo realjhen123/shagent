@@ -180,3 +180,9 @@ ctx_t_err_t ctx_t_toolrun(ctx_t* ctx) {
 
 	return ctx_t_succeed;
 }
+ctx_t_err_t ctx_t_think_effect(ctx_t* ctx,const char* effect) {
+	if (json_object_object_add(ctx->root, "reasoning_effort", json_object_new_string(effect)) == 0)
+		return ctx_t_succeed;
+
+	return ctx_t_json_err;
+}
