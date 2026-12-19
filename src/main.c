@@ -24,7 +24,7 @@ int main() {
 		ctx_t_init(&t, 0, 0);
 		ctx_append_messages(t->root, "system", "you are a friendly assistant, you need to say hello.");
 		chat(t->root, t->sse);
-		ctx_t_free
+		ctx_t_free(t);
 	}
 	setlocale(LC_ALL, "");
 	ctx_t* ctx = NULL;
