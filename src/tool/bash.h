@@ -123,6 +123,8 @@ void* tool_bash_exec(void* arg,void* buf) {
 	int r = 0;
 	if (run_cmd_to_buffer(cmd, timeout, buf, &r) == 1)
 		buffer_append(buf, "\n\ntimeout", strlen("\n\ntimeout"), 1);
+	else
+		buffer_append(buf, "", 0, 1);
 #endif // __linux__
 	return ((buffer*)buf)->data;
 #endif // DEV_MODE
