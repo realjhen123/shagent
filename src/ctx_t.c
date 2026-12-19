@@ -57,6 +57,7 @@ err_clean_res:
 	free(ctx->res);
 err_clean_sse:
 	free(ctx->sse);
+	json_object_put(ctx->root);
 err_clean_ctx:
 	free(ctx);
 	return ret;
