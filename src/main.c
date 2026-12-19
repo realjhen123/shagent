@@ -131,6 +131,8 @@ int main() {
 				fgets(role, 16, stdin);
 				fputs("content:", stdout);
 				fgets(content, 1024, stdin);
+				role[strcspn(role, "\r\n")] = '\0';
+				content[strcspn(content, "\r\n")] = '\0';
 				ctx_append_messages(ctx->root, role, content);
 			}
 			else if (input_str[0] == '!') {
