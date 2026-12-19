@@ -1,3 +1,4 @@
+#define _GNU_SOURCE
 #include "config.h"
 #include <stdio.h>
 #include <stddef.h>
@@ -63,7 +64,7 @@ int main() {
 			else if (str_compare_front(input_str, "/save") ||
 				str_compare_front(input_str, "/analyze") ||
 				str_compare_front(input_str, "/load")) {
-				char* s = NULL;
+				char* s = strchr(input_str, ' ');;
 				int tag_need_input_fname = 1;
 				int hascache = 0;
 				if (ctx->name) {
@@ -76,7 +77,6 @@ int main() {
 				}
 				else {
 					buffer_init(&ctx->name, 256);
-					s = strchr(input_str, ' ');
 				}
 				fs_mkdir_p(".shagent");
 				char fname[256] = { 0 };
@@ -164,10 +164,6 @@ int main() {
 				json_object_put(tp);
 
 				e = ctx_append_tool_result(ctx->root, ctx->res->toolcall.callid, tool_r);
-				// for DEV_MODE, every tool will return const char*
-#ifndef DEV_MODE
-				free(tool_r);
-#endif
 			}
 		}
 		else {
