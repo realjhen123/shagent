@@ -5,8 +5,8 @@ json_object* ctx_init(int stream, const char* llm_model) {
 	if (!root_ctx)
 		goto clean_root_ctx;
 	int e = 0;
-	e |= json_object_object_add(root_ctx, "messages", json_object_new_array());
 	e |= json_object_object_add(root_ctx, "tools", json_object_new_array());
+	e |= json_object_object_add(root_ctx, "messages", json_object_new_array());
 	e |= json_object_object_add(root_ctx, "stream", json_object_new_boolean(stream));
 	e |= json_object_object_add(root_ctx, "model", json_object_new_string(llm_model));
 	if (!e)

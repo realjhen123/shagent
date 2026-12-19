@@ -22,7 +22,14 @@ void buffer_free(buffer* buf) {
 	free(buf->data);
 	free(buf);
 }
+void buffer_free_list(buffer** buf,int num) {
+	if (num <= 0)
+		return;
 
+	for (int i = 0; i < num; i++) {
+		buffer_free(buf[i]);
+	}
+}
 buffer_err_t buffer_append(buffer* buf, const void* data,
 	const size_t size, int end_zero) {
 	if (!buf)
