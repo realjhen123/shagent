@@ -1,14 +1,21 @@
 #include "ctx_t.h"
 
-ctx_t_err_t ctx_t_init(ctx_t** ctx_r, int tool_num) {
+ctx_t_err_t ctx_t_init(ctx_t** ctx_r, int tool_num, int buf_num) {
 	ctx_t_err_t ret;
 	ctx_t* ctx = malloc(sizeof(ctx_t));
 	if (!ctx)
 		CTX_GOTO_ERR(malloc_err, err_clean_ctx);
+	ctx->name = NULL;
+
+	if (buf_num <= 0)
+		ctx->tool_buf = NULL;
+	ctx->tool_buf = malloc(sizeof(buffer*) * buf_num);
+	if (!ctx->tool_buf)
+		CTX_GOTO_ERR(malloc_err, err_clean_ctx);
 
 	ctx->sse = malloc(sizeof(sse_t));
 	if (!ctx->sse)
-		CTX_GOTO_ERR(malloc_err, err_clean_ctx);
+		CTX_GOTO_ERR(malloc_err, err_clean_tool_buf);
 
 	ctx->root = ctx_init(1, LLM_MODEL);
 	if (!ctx->root)
@@ -35,7 +42,7 @@ ctx_t_err_t ctx_t_init(ctx_t** ctx_r, int tool_num) {
 	ctx->res->hastoolcall = 0;
 	ctx->res->n_toollist = 0;
 	ctx->res->done_reasoning = 0;
-	
+
 	buffer_err_t e = buffer_init(&ctx->res->content, 4096);
 	e |= buffer_init(&ctx->res->reasoning, 4096);
 	e |= buffer_init(&ctx->res->toolcall.para, 4096);
@@ -57,6 +64,9 @@ err_clean_res:
 	free(ctx->res);
 err_clean_sse:
 	free(ctx->sse);
+	json_object_put(ctx->root);
+err_clean_tool_buf:
+	buffer_free_list(ctx->tool_buf, buf_num);
 err_clean_ctx:
 	free(ctx);
 	return ret;

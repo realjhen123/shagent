@@ -23,6 +23,7 @@ typedef enum buffer_err_t {
 
 buffer_err_t buffer_init(buffer** buf, size_t buffer_size);
 void buffer_free(buffer* buf);
+void buffer_free_list(buffer** buf, int num);
 buffer_err_t buffer_append(buffer* buf, const void* data,
 	const size_t size, int end_zero);
 void buffer_swap(buffer* buf1, buffer* buf2);

@@ -19,44 +19,77 @@
 int main() {
 	setlocale(LC_ALL, "");
 	ctx_t* ctx = NULL;
-	ctx_t_err_t ctx_t_err = ctx_t_init(&ctx, 1);
+	ctx_t_err_t ctx_t_err = ctx_t_init(&ctx, 1, 1);
 	if (ctx_t_err != ctx_t_succeed) {
 		fprintf(stdout, "[ERROR]ctx_t_err_t:%d\n%s %d", ctx_t_err, __FILE__, __LINE__);
 		return 0;
 	}
 	ctx_t_reg_tool(ctx, tool_bash_reg);
+	buffer_init(&ctx->tool_buf[bash], 4096);
 	int ctx_n = 0;
 	int iswelcome = 1;
+	int hasCommand = 0;
 	do {
 		char input_str[512];
 		if (ctx->res->hastoolcall == 0) {
-			if (!iswelcome)
+			if (!iswelcome && !hasCommand)
 				fputc('\n', stdout);
 			fputc('>', stdout);
 			fflush(stdout);
 			fgets(input_str, 256, stdin);
 			input_str[strcspn(input_str, "\r\n")] = '\0';
-			if (!strcmp(input_str, "/ctx")) {
+			if (input_str[0] == '/' || input_str[0] == '!')
+				hasCommand = 1;
+			else
+				hasCommand = 0;
+			if (str_compare_front(input_str, "/ctxuse")) {
+				fprintf(stdout, "ctx: %d", ctx_n);
+				continue;
+			}
+			else if (str_compare_front(input_str,"/ctx")) {
 				fputs(json_object_to_json_string_ext(ctx->root, JSON_C_TO_STRING_COLOR | JSON_C_TO_STRING_PRETTY), stdout);
 				fputc('\n', stdout);
 				fflush(stdout);
 				continue;
 			}
-			else if (!strcmp(input_str, "/token")) {
+			else if (str_compare_front(input_str, "/token")) {
 				llm_response_usage_debug(ctx->res->usage);
 				continue;
 			}
-			else if (!strcmp(input_str, "/exit")) {
+			else if (str_compare_front(input_str, "/exit")) {
 				break;
 			}
-			else if (!strcmp(input_str, "/ctxuse")) {
-				fprintf(stdout, "ctx: %d", ctx_n);
-				continue;
-			}
-			else if (!strcmp(input_str, "/save") || !strcmp(input_str, "/analyze") || !strcmp(input_str, "/load")) {
+			
+			else if (str_compare_front(input_str, "/save") ||
+				str_compare_front(input_str, "/analyze") ||
+				str_compare_front(input_str, "/load")) {
+				char* s = NULL;
+				int tag_need_input_fname = 1;
+				int hascache = 0;
+				if (ctx->name) {
+					if (ctx->name->data && str_compare_front(input_str, "/save")) {
+						if (fs_is_valid_filename(ctx->name->data)) {
+							tag_need_input_fname = 0;
+							s = ctx->name->data;
+						}
+					}
+				}
+				else {
+					buffer_init(&ctx->name, 256);
+					s = strchr(input_str, ' ');
+				}
 				fs_mkdir_p(".shagent");
-				char fname[256] = {0};
-				while (!fs_is_valid_filename(fname)) {
+				char fname[256] = { 0 };
+				if (s && tag_need_input_fname) {
+					if (strlen(s) >= 1)
+						++s;
+					if (fs_is_valid_filename(s)) {
+						ctx->name->len = 0;
+						buffer_append(ctx->name, s, strlen(s), 1);
+						tag_need_input_fname = 0;
+					}
+				}
+				while (!fs_is_valid_filename(fname) && tag_need_input_fname) {
 					fprintf(stdout, "session name:");
 					fgets(fname, sizeof(fname), stdin);
 					fname[strcspn(fname, "\r\n")] = '\0';
@@ -66,16 +99,22 @@ int main() {
 				static const char* se = ".jsonl";
 				buffer_init(&buf, 1024);
 				buffer_append(buf, sf, strlen(sf), 0);
-				buffer_append(buf, fname, strlen(fname), 0);
+				if (tag_need_input_fname) {
+					buffer_append(buf, fname, strlen(fname), 0);
+					buffer_append(ctx->name, fname, strlen(fname), 1);
+				}
+				else
+					buffer_append(buf, s, strlen(s), 0);
 				buffer_append(buf, se, strlen(se), 1);
-				if (!strcmp(input_str, "/save"))
+				if (str_compare_front(input_str, "/save"))
 					ctx_t_save_to_file(ctx, buf->data);
-				else if (!strcmp(input_str, "/analyze") || !strcmp(input_str, "/load"))
+				else if (str_compare_front(input_str, "/load") || str_compare_front(input_str, "/load"))
 					ctx_t_analyze_from_file(ctx, buf->data);
 				buffer_free(buf);
 				continue;
 			}
 			else if (input_str[0] == '!') {
+#ifdef __linux__
 				FILE* fp = popen(&input_str[1], "r");
 				if (!fp) {
 					perror("popen");
@@ -92,6 +131,10 @@ int main() {
 					perror("pclose");
 					return 1;
 				}
+#endif
+				continue;
+			}
+			else if (input_str[0] == '/') {
 				continue;
 			}
 			ctx_append_messages(ctx->root, "user", input_str);
@@ -108,7 +151,7 @@ int main() {
 		if (ctx->res->hastoolcall == 1) {
 			if (ctx->res->toolcall.id != -1) {
 				char* tool_r = ctx->res->toollist[ctx->res->toolcall.id]
-					->run(ctx->res->toolcall.para);
+					->run(ctx->res->toolcall.para, ctx->tool_buf[ctx->res->toolcall.id]);
 				if (!tool_r)
 					return 0;
 				json_object* tp = ctx_make_tools_call(
