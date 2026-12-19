@@ -62,15 +62,31 @@ int main() {
 			else if (str_compare_front(input_str, "/save") ||
 				str_compare_front(input_str, "/analyze") ||
 				str_compare_front(input_str, "/load")) {
-				char* s = strchr(input_str, ' ');
+				char* s = NULL;
 				int tag_need_input_fname = 1;
+				int hascache = 0;
+				if (ctx->name) {
+					if (ctx->name->data && str_compare_front(input_str, "/save")) {
+						if (fs_is_valid_filename(ctx->name->data)) {
+							tag_need_input_fname = 0;
+							s = ctx->name->data;
+						}
+					}
+				}
+				else {
+					buffer_init(ctx->name, 256);
+					s = strchr(input_str, ' ');
+				}
 				fs_mkdir_p(".shagent");
 				char fname[256] = { 0 };
 				if (s) {
 					if (strlen(s) >= 1)
 						++s;
-					if (fs_is_valid_filename(s))
+					if (fs_is_valid_filename(s)) {
+						ctx->name->len = 0;
+						buffer_append(ctx->name->data, s, strlen(s), 1);
 						tag_need_input_fname = 0;
+					}
 				}
 				while (!fs_is_valid_filename(fname) && tag_need_input_fname) {
 					fprintf(stdout, "session name:");
@@ -82,8 +98,10 @@ int main() {
 				static const char* se = ".jsonl";
 				buffer_init(&buf, 1024);
 				buffer_append(buf, sf, strlen(sf), 0);
-				if (tag_need_input_fname)
+				if (tag_need_input_fname) {
 					buffer_append(buf, fname, strlen(fname), 0);
+					buffer_append(ctx->name->data, fname, strlen(fname), 1);
+				}
 				else
 					buffer_append(buf, s, strlen(s), 0);
 				buffer_append(buf, se, strlen(se), 1);

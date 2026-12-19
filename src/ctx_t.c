@@ -5,6 +5,7 @@ ctx_t_err_t ctx_t_init(ctx_t** ctx_r, int tool_num) {
 	ctx_t* ctx = malloc(sizeof(ctx_t));
 	if (!ctx)
 		CTX_GOTO_ERR(malloc_err, err_clean_ctx);
+	ctx->name = NULL;
 
 	ctx->sse = malloc(sizeof(sse_t));
 	if (!ctx->sse)
@@ -35,7 +36,7 @@ ctx_t_err_t ctx_t_init(ctx_t** ctx_r, int tool_num) {
 	ctx->res->hastoolcall = 0;
 	ctx->res->n_toollist = 0;
 	ctx->res->done_reasoning = 0;
-	
+
 	buffer_err_t e = buffer_init(&ctx->res->content, 4096);
 	e |= buffer_init(&ctx->res->reasoning, 4096);
 	e |= buffer_init(&ctx->res->toolcall.para, 4096);
