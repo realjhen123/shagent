@@ -18,7 +18,7 @@
 #include "tool/bash.h"
 #include "ctx_t.h"
 int main() {
-	{
+	if (0){
 		// hello message
 		ctx_t* t = NULL;
 		ctx_t_init(&t, 0, 0);
