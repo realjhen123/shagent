@@ -1,9 +1,17 @@
 #pragma once
-#define OPENAI_API_ROUTE "http://127.0.0.1:9931/v1/chat/completions"
-//#define OPENAI_API_ROUTE "https://api.deepseek.com/chat/completions"
-#define API_KEY "sk-"
-#define DEV_MODE
-
 //#define LLAMACPP
 //#define DEEPSEEK
+#ifdef LLAMACPP
+#define OPENAI_API_ROUTE "http://127.0.0.1:9931/v1/chat/completions"
+#define API_KEY ""
 #define LLM_MODEL ""
+#elif defined(DEEPSEEK)
+#define OPENAI_API_ROUTE "https://api.deepseek.com/chat/completions"
+#define API_KEY "sk-"
+#define LLM_MODEL "deepseek-flash"
+#else
+#define OPENAI_API_ROUTE ""
+#define API_KEY ""
+#define LLM_MODEL ""
+#endif
+#define DEV_MODE
