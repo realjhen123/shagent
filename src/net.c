@@ -82,7 +82,7 @@ size_t callback_sse(char* contents, size_t size, size_t nmemb, void* userp) {
 			return -1;
 		
 		int ex = sse->func(sse->buf_free, sse->func_userp);
-		if (ex != sse_parse_continue && ex != sse_parse_succeed) {
+		if (ex != sse_parse_continue && ex != sse_parse_succeed && ex != sse_protocol_error) {
 			fprintf(stdout, "[ERROR]sse_parse_err_t:%d", ex);
 			BUFFER_DEBUG("sse->buf_free", sse->buf_free);
 			return -1;
