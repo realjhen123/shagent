@@ -215,7 +215,7 @@ int sse_parse(void* c, void* userp) {
 				ret = sse_parse_continue;
 				goto sse_clean;
 			}
-			for (int i = 0; i < llm_response->n_toollist; i++) {
+			for (size_t i = 0; i < llm_response->n_toollist; i++) {
 				if (!strcmp(llm_response->toollist[i]->name,name)) {
 					llm_response->toolcall.id = i;
 					break;
@@ -270,7 +270,7 @@ int chat(json_object* context, sse_t* sse) {
 	curl_easy_setopt(curl_, CURLOPT_POSTFIELDSIZE, strlen(json_object_to_json_string(context)));
 	curl_easy_setopt(curl_, CURLOPT_WRITEFUNCTION, callback_sse);
 	curl_easy_setopt(curl_, CURLOPT_WRITEDATA, sse);
-	CURLcode res = curl_easy_perform(curl_);
+	curl_easy_perform(curl_);
 	curl_slist_free_all(headers);
 	curl_easy_cleanup(curl_);
 	//json_object* receive = json_tokener_parse(buf->data);

@@ -148,6 +148,7 @@ int fs_decode_name_to_path(const char* name, char* out, size_t out_size) {
 	out[j] = '\0';
 	return 1;
 }
+/*
 const char* fs_input(const char* prompt_dir, const char* prompt_file) {
 	char* h =
 #ifdef _WIN32
@@ -160,3 +161,4 @@ const char* fs_input(const char* prompt_dir, const char* prompt_file) {
 
 
 }
+*/

@@ -72,7 +72,7 @@ err_clean_ctx:
 }
 ctx_t_err_t ctx_t_free(ctx_t* ctx) {
 	buffer_free_list(ctx->tool_buf, ctx->res->max_tool_num);
-	for (int i = 0; i < ctx->res->max_tool_num; i++)
+	for (size_t i = 0; i < ctx->res->max_tool_num; i++)
 		free(ctx->res->toollist[i]);
 	free(ctx->res->toollist);
 	buffer_free(ctx->sse->buf);
@@ -113,7 +113,7 @@ ctx_t_err_t ctx_t_save_to_file(ctx_t* ctx, const char* filepath) {
 	FILE* fp = fopen(filepath, "w");
 	if (!fp)
 		return ctx_t_fopen_err;
-	for (int i = 0; i < len; i++) {
+	for (size_t i = 0; i < len; i++) {
 		json_object* message = json_object_array_get_idx(messages_obj, i);
 		const char* s = json_object_to_json_string_ext(message, JSON_C_TO_STRING_PLAIN);
 		fprintf(fp, "%s\n", s);
@@ -129,7 +129,7 @@ ctx_t_err_t ctx_t_analyze_from_file(ctx_t* ctx, const char* filepath) {
 	buffer* data = NULL;
 	buffer_err_t buf_er = buffer_init(&data, 4096);
 	if (buf_er != buffer_succeed)
-		return buf_er;
+		return ctx_t_malloc_err;
 	char b[4096];
 	json_object_object_add(ctx->root, "messages", json_object_new_array());
 	json_object* messages = json_object_object_get(ctx->root, "messages");
