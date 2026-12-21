@@ -162,7 +162,7 @@ int main() {
 						}
 					}
 					else {
-						if (!fs_is_valid_filename(ctx->name) && ctx->name->len >= 255) {
+						if (!fs_is_valid_filename(ctx->name->data) && ctx->name->len >= 255) {
 							ctx->name->len = 0;
 							fputs("session name:", stdout);
 							char ins[255];
