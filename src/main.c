@@ -140,7 +140,7 @@ int main() {
 						fputs("Input Not valid filename", stdout);
 						continue;
 					}
-
+					buffer_append(ctx->name, space, strlen(space), 1);
 					strcat(path, ".shagent/");
 					strcat(path, space);
 					strcat(path, ".jsonl");
@@ -170,7 +170,7 @@ int main() {
 						}
 					}
 					else {
-						if (!fs_is_valid_filename(ctx->name->data) && ctx->name->len >= 255) {
+						if (!fs_is_valid_filename(ctx->name->data) || ctx->name->len >= 255) {
 							ctx->name->len = 0;
 							fputs("session name:", stdout);
 							char ins[255];
