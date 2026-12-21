@@ -257,6 +257,8 @@ int main() {
 					perror("pclose");
 					return 1;
 				}
+#else
+				fputs("feature ! only support linux", stdout);
 #endif
 				continue;
 			}
