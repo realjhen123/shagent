@@ -23,6 +23,8 @@ int ctx_append_messages(
 ) {
 	int e = 0;
 	json_object* message = json_object_new_object();
+	if (!role || !content)
+		return 1;
 	e |= json_object_object_add(message, "role", json_object_new_string(role));
 	e |= json_object_object_add(message, "content", json_object_new_string(content));
 

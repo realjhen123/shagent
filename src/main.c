@@ -246,7 +246,10 @@ int main() {
 			ctx_t_toolrun(ctx);
 		}
 		else {
-			ctx_append_messages(ctx->root, "assistant", ctx->res->content->data);
+			if (ctx_append_messages(ctx->root, "assistant", ctx->res->content->data) != 0) {
+				fputs("\n\nctx_append_messages ERROR\n", stdout);
+				return 0;
+			}
 		}
 	} while (true);
 	return 0;
