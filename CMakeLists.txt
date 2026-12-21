@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.20)
 
 project(shagent VERSION 1.0.0 LANGUAGES C)
-
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 #set(CMAKE_BUILD_TYPE Debug)
 add_compile_options(-Wall)
 #add_compile_options(-Wextra)

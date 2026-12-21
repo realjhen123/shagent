@@ -3,3 +3,4 @@ out/
 build/
 src/config.h
 .shagent/
+compile_commands.json
