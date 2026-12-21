@@ -124,7 +124,7 @@ int main() {
 					++space;
 					ctx->name->len = 0;
 					
-					if (strlen(space) >= 512 - 20) {
+					if (strlen(space) >= 255) {
 						fputs("Input out of range", stdout);
 						continue;
 					}
@@ -140,11 +140,52 @@ int main() {
 				}
 				else {
 					if (!ctx->name) {
-						buffer_err_t t = buffer_init(&ctx->name, 128);
+						buffer_err_t t = buffer_init(&ctx->name, 255);
 						if (t != buffer_succeed) {
 							SHAGENT_ERR("ctx->name", buffer, t);
+							return 0;
+						}
+
+						fputs("session name:", stdout);
+						char ins[255];
+						fgets(ins, 255, stdin);
+						if (!fs_is_valid_filename(ins)) {
+							fputs("Input Not valid filename", stdout);
+							continue;
+						}
+
+						t = buffer_append(ctx->name, ins, strlen(ins), 1);
+						if (t != buffer_succeed) {
+							SHAGENT_ERR("ctx->name", buffer, t);
+							BUFFER_DEBUG("ctx->name", ctx->name);
+							return 0;
 						}
 					}
+					else {
+						if (!fs_is_valid_filename(ctx->name) && ctx->name->len >= 255) {
+							ctx->name->len = 0;
+							fputs("session name:", stdout);
+							char ins[255];
+							fgets(ins, 255, stdin);
+							if (!fs_is_valid_filename(ins)) {
+								fputs("Input Not valid filename", stdout);
+								continue;
+							}
+							buffer_err_t t = buffer_append(ctx->name, ins, strlen(ins), 1);
+							if (t != buffer_succeed) {
+								SHAGENT_ERR("ctx->name", buffer, t);
+								BUFFER_DEBUG("ctx->name", ctx->name);
+								return 0;
+							}
+						}
+					}
+					if (ctx->name->len >= 255) {
+						fputs("Session Name Too long.", stdout);
+						continue;
+					}
+					memcpy(path, ".shagent/", strlen(".shagent"));
+					memcpy(path, ctx->name->data, ctx->name->len);
+					memcpy(path, ".jsonl", strlen(".jsonl"));
 				}
 				if (str_compare_front(input_str, "/save"))
 					ctx_t_save_to_file(ctx, path);
