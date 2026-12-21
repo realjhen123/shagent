@@ -74,6 +74,7 @@ int main() {
 			else if (str_compare_front(input_str, "/save") ||
 				str_compare_front(input_str, "/analyze") ||
 				str_compare_front(input_str, "/load")) {
+				/*
 				char* s = strchr(input_str, ' ');;
 				int tag_need_input_fname = 1;
 				int hascache = 0;
@@ -115,12 +116,40 @@ int main() {
 				}
 				else
 					buffer_append(buf, s, strlen(s), 0);
-				buffer_append(buf, se, strlen(se), 1);
+				buffer_append(buf, se, strlen(se), 1);*/
+				fs_mkdir_p(".shagent");
+				char path[512] = "";
+				char* space = strchr(input_str, ' ');
+				if (space) {
+					++space;
+					ctx->name->len = 0;
+					
+					if (strlen(space) >= 512 - 20) {
+						fputs("Input out of range", stdout);
+						continue;
+					}
+
+					if (!fs_is_valid_filename(space)) {
+						fputs("Input Not valid filename", stdout);
+						continue;
+					}
+
+					memcpy(path, ".shagent/", strlen(".shagent"));
+					memcpy(path, space, strlen(space));
+					memcpy(path, ".jsonl", strlen(".jsonl"));
+				}
+				else {
+					if (!ctx->name) {
+						buffer_err_t t = buffer_init(&ctx->name, 128);
+						if (t != buffer_succeed) {
+							SHAGENT_ERR("ctx->name", buffer, t);
+						}
+					}
+				}
 				if (str_compare_front(input_str, "/save"))
-					ctx_t_save_to_file(ctx, buf->data);
+					ctx_t_save_to_file(ctx, path);
 				else if (str_compare_front(input_str, "/load") || str_compare_front(input_str, "/load"))
-					ctx_t_analyze_from_file(ctx, buf->data);
-				buffer_free(buf);
+					ctx_t_analyze_from_file(ctx, path);
 				fputs("DONE\n", stdout);
 				continue;
 			}
