@@ -123,6 +123,13 @@ int main() {
 				space[strcspn(space, "\r\n")] = '\0';
 				if (space) {
 					++space;
+					if (!ctx->name) {
+						buffer_err_t t = buffer_init(&ctx->name, 255);
+						if (t != buffer_succeed) {
+							SHAGENT_ERR("ctx->name", buffer, t);
+							return 0;
+						}
+					}
 					ctx->name->len = 0;
 					
 					if (strlen(space) >= 255) {
