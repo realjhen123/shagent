@@ -72,14 +72,17 @@ err_clean_ctx:
 }
 ctx_t_err_t ctx_t_free(ctx_t* ctx) {
 	buffer_free_list(ctx->tool_buf, ctx->res->max_tool_num);
+	for (int i = 0; i < ctx->res->max_tool_num; i++)
+		free(ctx->res->toollist[i]);
 	free(ctx->res->toollist);
 	buffer_free(ctx->sse->buf);
 	buffer_free(ctx->sse->buf_free);
-	free(ctx->name);
+	buffer_free(ctx->name);
 	free(ctx->tool_buf);
 	buffer_free(ctx->res->toolcall.para);
 	buffer_free(ctx->res->reasoning);
 	buffer_free(ctx->res->content);
+	free(ctx->res->toolcall.callid);
 	free(ctx->res);
 	free(ctx->sse);
 	json_object_put(ctx->root);
