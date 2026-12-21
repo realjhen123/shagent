@@ -130,14 +130,14 @@ int main() {
 						}
 					}
 					ctx->name->len = 0;
-					
+
 					if (strlen(space) >= 255) {
-						fputs("Input out of range", stdout);
+						fputs("Input out of range\n", stdout);
 						continue;
 					}
 
 					if (!fs_is_valid_filename(space)) {
-						fputs("Input Not valid filename", stdout);
+						fputs("Input Not valid filename\n", stdout);
 						continue;
 					}
 					buffer_append(ctx->name, space, strlen(space), 1);
@@ -158,7 +158,7 @@ int main() {
 						fgets(ins, 255, stdin);
 						ins[strcspn(ins, "\r\n")] = '\0';
 						if (!fs_is_valid_filename(ins)) {
-							fputs("Input Not valid filename", stdout);
+							fputs("Input Not valid filename\n", stdout);
 							continue;
 						}
 
@@ -177,7 +177,7 @@ int main() {
 							fgets(ins, 255, stdin);
 							ins[strcspn(ins, "\r\n")] = '\0';
 							if (!fs_is_valid_filename(ins)) {
-								fputs("Input Not valid filename", stdout);
+								fputs("Input Not valid filename\n", stdout);
 								continue;
 							}
 							buffer_err_t t = buffer_append(ctx->name, ins, strlen(ins), 1);
@@ -196,11 +196,16 @@ int main() {
 					strcat(path, ctx->name->data);
 					strcat(path, ".jsonl");
 				}
-				if (str_compare_front(input_str, "/save"))
-					ctx_t_save_to_file(ctx, path);
-				else if (str_compare_front(input_str, "/load") || str_compare_front(input_str, "/load"))
-					ctx_t_analyze_from_file(ctx, path);
-				fputs("DONE\n", stdout);
+				if (str_compare_front(input_str, "/save")) {
+					if (ctx_t_save_to_file(ctx, path) == ctx_t_succeed)
+						fputs("DONE\n", stdout);
+				}
+				else if (str_compare_front(input_str, "/load") || str_compare_front(input_str, "/load")) {
+					if (ctx_t_analyze_from_file(ctx, path) == ctx_t_succeed)
+						fputs("DONE\n", stdout);
+					else
+						fputs("Session not exist\n", stdout);
+				}
 				continue;
 			}
 			else if (str_compare_front(input_str, "/append")) {
