@@ -118,6 +118,7 @@ ctx_t_err_t ctx_t_save_to_file(ctx_t* ctx, const char* filepath) {
 		const char* s = json_object_to_json_string_ext(message, JSON_C_TO_STRING_PLAIN);
 		fprintf(fp, "%s\n", s);
 	}
+	fclose(fp);
 	return ctx_t_succeed;
 }
 //only replace ctx->root
@@ -150,6 +151,7 @@ ctx_t_err_t ctx_t_analyze_from_file(ctx_t* ctx, const char* filepath) {
 			buffer_append(data, b, n, 0);
 		}
 	}
+	fclose(fp);
 	buffer_free(data);
 	return ctx_t_succeed;
 }
