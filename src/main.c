@@ -120,7 +120,6 @@ int main() {
 				fs_mkdir_p(".shagent");
 				char path[512] = "";
 				char* space = strchr(input_str, ' ');
-				space[strcspn(space, "\r\n")] = '\0';
 				if (space) {
 					++space;
 					if (!ctx->name) {
