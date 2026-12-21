@@ -170,7 +170,7 @@ ctx_t_err_t ctx_t_toolrun(ctx_t* ctx) {
 	);
 
 	int e = ctx_append_tools_call(ctx->root, ctx->res->reasoning->data
-		, tp, ctx->res->toolcall.callid);
+		, tp);
 	json_object_put(tp);
 
 	e = ctx_append_tool_result(ctx->root, ctx->res->toolcall.callid, tool_r);

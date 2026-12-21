@@ -10,8 +10,7 @@ int ctx_append_messages(
 int ctx_append_tools_call(
 	json_object* root_ctx,
 	const char* reasoning_content,
-	json_object* tool_call_para,
-	char* tool_call_id
+	json_object* tool_call_para
 );
 int ctx_append_tool_result(
 	json_object* root_ctx,
