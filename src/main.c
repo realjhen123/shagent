@@ -220,6 +220,25 @@ int main() {
 				ctx_append_messages(ctx->root, role, content);
 				continue;
 			}
+#ifdef __linux
+			else if (str_compare_front(input_str, "/ls")) {
+				FILE* fp = popen("ls .shagent", "r");
+				if (!fp) {
+					perror("popen");
+					return 1;
+				}
+				char buf[256];
+				while (fgets(buf, sizeof(buf), fp) != NULL) {
+					fprintf(stdout, "%s", buf);
+				}
+				int status = pclose(fp);
+				if (status == -1) {
+					perror("pclose");
+					return 1;
+				}
+				continue;
+			}
+#endif
 			else if (input_str[0] == '!') {
 #ifdef __linux__
 				FILE* fp = popen(&input_str[1], "r");
