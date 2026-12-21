@@ -142,9 +142,9 @@ int main() {
 						continue;
 					}
 
-					memcpy(path, ".shagent/", strlen(".shagent"));
-					memcpy(path, space, strlen(space));
-					memcpy(path, ".jsonl", strlen(".jsonl"));
+					strcat(path, ".shagent/");
+					strcat(path, space);
+					strcat(path, ".jsonl");
 				}
 				else {
 					if (!ctx->name) {
@@ -193,9 +193,9 @@ int main() {
 						fputs("Session Name Too long.", stdout);
 						continue;
 					}
-					memcpy(path, ".shagent/", strlen(".shagent"));
-					memcpy(path, ctx->name->data, ctx->name->len);
-					memcpy(path, ".jsonl", strlen(".jsonl"));
+					strcat(path, ".shagent/");
+					strcat(path, ctx->name->data);
+					strcat(path, ".jsonl");
 				}
 				if (str_compare_front(input_str, "/save"))
 					ctx_t_save_to_file(ctx, path);
