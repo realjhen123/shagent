@@ -120,6 +120,7 @@ int main() {
 				fs_mkdir_p(".shagent");
 				char path[512] = "";
 				char* space = strchr(input_str, ' ');
+				space[strcspn(space, "\r\n")] = '\0';
 				if (space) {
 					++space;
 					ctx->name->len = 0;
@@ -149,6 +150,7 @@ int main() {
 						fputs("session name:", stdout);
 						char ins[255];
 						fgets(ins, 255, stdin);
+						ins[strcspn(ins, "\r\n")] = '\0';
 						if (!fs_is_valid_filename(ins)) {
 							fputs("Input Not valid filename", stdout);
 							continue;
@@ -167,6 +169,7 @@ int main() {
 							fputs("session name:", stdout);
 							char ins[255];
 							fgets(ins, 255, stdin);
+							ins[strcspn(ins, "\r\n")] = '\0';
 							if (!fs_is_valid_filename(ins)) {
 								fputs("Input Not valid filename", stdout);
 								continue;
