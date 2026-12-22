@@ -167,15 +167,13 @@ int sse_parse(void* c, void* userp) {
 		if (llm_response->done_reasoning == 0) {
 			fputc('\n', stdout);
 		}
-		fputs("\033[0m", stdout);
-		fflush(stdout);
 		llm_response->done_reasoning = 1;
 		s = json_object_get_string(content);
 		if (!s) {
 			ret = sse_parse_continue;
 			goto sse_clean;
 		}
-		fprintf(stdout, "%s", s);
+		ui_print_token_md(llm_response->ui_ctx, s, 0);
 		int e = buffer_append(llm_response->content, s, strlen(s), 1);
 		if (e != buffer_succeed) {
 			ret = 1000 + e;
@@ -183,8 +181,6 @@ int sse_parse(void* c, void* userp) {
 		}
 	}
 	else if (reasoning) {
-		fputs("\033[2m\033[3m\033[24m", stdout);
-		fflush(stdout);
 		llm_response->done_reasoning = 0;
 		s = json_object_get_string(reasoning);
 		
@@ -192,7 +188,7 @@ int sse_parse(void* c, void* userp) {
 			ret = sse_parse_continue;
 			goto sse_clean;
 		}
-		fprintf(stdout, "%s", s);
+		ui_print_token_md(llm_response->ui_ctx, s, 1);
 		int e = buffer_append(llm_response->reasoning, s, strlen(s), 1);
 		if (e != buffer_succeed) {
 			ret = 1000 + e;
@@ -240,7 +236,7 @@ int sse_parse(void* c, void* userp) {
 				ret = sse_parse_continue;
 				goto sse_clean;
 			}
-			fprintf(stdout, "\033[2m\033[3m\033[4m%s", s);
+			ui_print_token_md(llm_response->ui_ctx, s, 2);
 			int e = buffer_append(llm_response->toolcall.para, s, strlen(s), 1);
 			if (e != buffer_succeed) {
 				ret = 1000 + e;
