@@ -54,4 +54,5 @@ int ui_print_token_md(ui_ctx_t* ui, const char* s, enum ui_llm_ctx_t response_t)
 		fflush(stdout);
 		break;
 	}
+	return 0;
 }
