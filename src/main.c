@@ -157,8 +157,10 @@ int main() {
 					auto s = ctx_t_save_to_file(ctx, path);
 					if (s == ctx_t_succeed)
 						fputs("DONE\n", stdout);
-					else
+					else {
 						SHAGENT_ERR("/save", ctx_t, s);
+						fputs(path, stdout);
+					}
 				}
 				else if (str_compare_front(input_str, "/load") || str_compare_front(input_str, "/load")) {
 					if (ctx_t_analyze_from_file(ctx, path) == ctx_t_succeed)
