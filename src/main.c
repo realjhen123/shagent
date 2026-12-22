@@ -159,13 +159,8 @@ int main() {
 					if (s == ctx_t_succeed)
 						fputs("DONE\n", stdout);
 					else {
-#ifdef __linux__
-						char p[512];
-						if (getcwd(p, 512))
-							fputs(p, stdout);
-#endif __linux__
 						SHAGENT_ERR(strerror(errno), ctx_t, s);
-						fputs(path, stdout);
+						fputc('\n', stdout);
 					}
 				}
 				else if (str_compare_front(input_str, "/load") || str_compare_front(input_str, "/load")) {
