@@ -19,9 +19,12 @@ target_include_directories(buffer PUBLIC ${PROJECT_SOURCE_DIR}/include)
 add_library(fs STATIC "src/fs.c")
 target_include_directories(fs PUBLIC ${PROJECT_SOURCE_DIR}/include)
 
+add_library(ui STATIC "src/ui.c")
+target_include_directories(ui PUBLIC ${PROJECT_SOURCE_DIR}/include)
+
 add_library(net STATIC "src/net.c")
 target_include_directories(net PUBLIC ${PROJECT_SOURCE_DIR}/include)
-target_link_libraries(net PUBLIC CURL::libcurl json-c::json-c buffer fs)
+target_link_libraries(net PUBLIC CURL::libcurl json-c::json-c buffer fs ui)
 
 add_library(ctx STATIC "src/ctx.c")
 target_include_directories(ctx PUBLIC ${PROJECT_SOURCE_DIR}/include)

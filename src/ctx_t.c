@@ -30,6 +30,11 @@ ctx_t_err_t ctx_t_init(ctx_t** ctx_r, int tool_num, int buf_num) {
 	ctx->res->reasoning = NULL;
 	ctx->res->toolcall.para = NULL;
 
+	ctx->res->ui_ctx = malloc(sizeof(ui_ctx_t));
+	if (!ctx->res->ui_ctx)
+		CTX_GOTO_ERR(malloc_err, err_clean_ui_ctx);
+	ctx->res->ui_ctx->markdown_bright_tag = 0;
+
 	if (tool_num > 0) {
 		ctx->res->toollist = malloc(sizeof(tool_t*) * tool_num);
 		if (!ctx->res->toollist)
@@ -55,12 +60,15 @@ ctx_t_err_t ctx_t_init(ctx_t** ctx_r, int tool_num, int buf_num) {
 	ctx->res->max_tool_num = tool_num;
 	*ctx_r = ctx;
 	return ctx_t_succeed;
+
 err_clean_res:
 	free(ctx->res->toollist);
 	buffer_free(ctx->res->toolcall.para);
 	buffer_free(ctx->res->reasoning);
 	buffer_free(ctx->res->content);
 	free(ctx->res);
+err_clean_ui_ctx:
+	free(ctx->res->ui_ctx);
 err_clean_sse:
 	free(ctx->sse);
 	json_object_put(ctx->root);
@@ -83,6 +91,7 @@ ctx_t_err_t ctx_t_free(ctx_t* ctx) {
 	buffer_free(ctx->res->reasoning);
 	buffer_free(ctx->res->content);
 	free(ctx->res->toolcall.callid);
+	free(ctx->res->ui_ctx);
 	free(ctx->res);
 	free(ctx->sse);
 	json_object_put(ctx->root);

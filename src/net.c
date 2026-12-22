@@ -1,5 +1,6 @@
 #include "net.h"
 #include "config.h"
+#include "ui.h"
 
 size_t callback_sse(char* contents, size_t size, size_t nmemb, void* userp) {
 	const size_t srctotal = size * nmemb;

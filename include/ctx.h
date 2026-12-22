@@ -2,6 +2,7 @@
 #include <json-c/json.h>
 #include "tool.h"
 #include "config.h"
+#include "ui.h"
 json_object* ctx_init(int stream, const char* llm_model);
 int ctx_append_messages(
 	json_object* root_ctx,
@@ -70,5 +71,6 @@ typedef struct llm_response_t {
 	int hastoolcall;
 	llm_response_usage_t usage;
 	size_t ctx_n;
+	ui_ctx_t* ui_ctx;
 }llm_response_t;
 size_t ctx_calc_n(llm_response_usage_t usage);
