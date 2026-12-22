@@ -9,6 +9,7 @@
 #include <curl/curl.h>
 #include <json-c/json.h>
 #include <locale.h>
+#include <errno.h>
 
 #include "buffer.h"
 #include "fs.h"
@@ -163,7 +164,7 @@ int main() {
 						if (getcwd(p, 512))
 							fputs(p, stdout);
 #endif __linux__
-						SHAGENT_ERR("/save", ctx_t, s);
+						SHAGENT_ERR(strerror(errno), ctx_t, s);
 						fputs(path, stdout);
 					}
 				}
