@@ -160,7 +160,7 @@ int main() {
 					else {
 #ifdef __linux__
 						char p[512];
-						if (getswd(p, 512);)
+						if (getcwd(p, 512);)
 							fputs(p, stdout);
 #endif __linux__
 						SHAGENT_ERR("/save", ctx_t, s);
