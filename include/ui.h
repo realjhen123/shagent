@@ -5,8 +5,8 @@
 #define prefix_faint "\033[2m"
 #define prefix_italic "\033[3m"
 #define prefix_underline "\033[4m"
-#define prefix_basic "\033[22m"
-#define prefix_un_underline "\033[23m"
+#define prefix_un_italic "\033[23m"
+#define prefix_un_underline "\033[24m"
 
 enum ui_llm_ctx_t {
 	content,
@@ -20,7 +20,8 @@ typedef struct ui_ctx_t {
 2 = double *
 3 = double *, for start bright
 4 = three *
-5 = a * circle back to 0
+5 = forth *
+6 = set to 0
 */
 	int markdown_bright_tag;
 }ui_ctx_t;

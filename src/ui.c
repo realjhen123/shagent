@@ -26,11 +26,13 @@ int ui_print_token_md(ui_ctx_t* ui, const char* s, enum ui_llm_ctx_t response_t)
 			}
 			else if (ui->markdown_bright_tag == 5) {
 				fputs(prefix_reset, stdout);
-				ui->markdown_bright_tag = 0;
+				++ui->markdown_bright_tag;
 			}
-
 			if (ui->markdown_bright_tag == 0) {
 				fputc(s[i], stdout);
+			}
+			if (ui->markdown_bright_tag == 6) {
+				ui->markdown_bright_tag = 0;
 			}
 		}
 		break;
