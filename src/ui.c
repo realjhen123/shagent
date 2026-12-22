@@ -4,8 +4,8 @@
 int ui_print_token_md(ui_ctx_t* ui, const char* s, enum ui_llm_ctx_t response_t) {
 	switch (response_t) {
 	case content:
-		fputs(prefix_reset, stdout);
-		const size_t s_n = strlen(s);
+		;
+		size_t s_n = strlen(s);
 		for (size_t i = 0; i < s_n; i++) {
 			if (s[i] != '*' && (ui->markdown_bright_tag == 1 || ui->markdown_bright_tag == 4)) {
 				fputc('*', stdout);
@@ -29,6 +29,7 @@ int ui_print_token_md(ui_ctx_t* ui, const char* s, enum ui_llm_ctx_t response_t)
 				++ui->markdown_bright_tag;
 			}
 			if (ui->markdown_bright_tag == 0) {
+				fputs(prefix_reset, stdout);
 				fputc(s[i], stdout);
 			}
 			if (ui->markdown_bright_tag == 6) {
