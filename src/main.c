@@ -159,7 +159,9 @@ int main() {
 						fputs("DONE\n", stdout);
 					else {
 #ifdef __linux__
-						fputs(getcwd(), stdout);
+						char p[512];
+						if (getswd(p, 512);)
+							fputs(p, stdout);
 #endif __linux__
 						SHAGENT_ERR("/save", ctx_t, s);
 						fputs(path, stdout);
