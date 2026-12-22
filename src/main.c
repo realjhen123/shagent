@@ -158,6 +158,9 @@ int main() {
 					if (s == ctx_t_succeed)
 						fputs("DONE\n", stdout);
 					else {
+#ifdef __linux__
+						fputs(getcwd(), stdout);
+#endif __linux__
 						SHAGENT_ERR("/save", ctx_t, s);
 						fputs(path, stdout);
 					}
