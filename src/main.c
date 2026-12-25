@@ -186,6 +186,36 @@ int main() {
 				ctx_append_messages(ctx->root, role, content);
 				continue;
 			}
+			else if (str_compare_front(input_str, "/effect") ||
+				str_compare_front(input_str, "/think")) {
+				char* space = strchr(input_str, ' ');
+				int done = 1;
+				if (space) {
+					++space;
+					if (space != '\0') {
+						if (str_compare_front(space, "off"))
+							ctx_t_think_effect(ctx, "off");
+						else if (str_compare_front(space, "low"))
+							ctx_t_think_effect(ctx, "low");
+						else if (str_compare_front(space, "medium"))
+							ctx_t_think_effect(ctx, "medium");
+						else if (str_compare_front(space, "high"))
+							ctx_t_think_effect(ctx, "high");
+						else if (str_compare_front(space, "xhigh"))
+							ctx_t_think_effect(ctx, "xhigh");
+						else done = 0;
+					}
+				}
+				else {
+					done = 0;
+				}
+				if (!done) {
+					fputs("/effect <off | low | medium | high | xhigh>\n", stdout);
+				}
+				else {
+					fputs("DONE\n", stdout);
+				}
+			}
 #ifdef __linux
 			else if (str_compare_front(input_str, "/ls")) {
 				FILE* fp = popen("ls .shagent", "r");
