@@ -30,7 +30,9 @@ int main() {
 		fputc('\n', stdout);
 	}
 	setlocale(LC_ALL, "");
+#ifdef __linux__
 	system("stty iutf8");
+#endif
 	ctx_t* ctx = NULL;
 	ctx_t_err_t ctx_t_err = ctx_t_init(&ctx, 1, 1);
 	if (ctx_t_err != ctx_t_succeed) {
