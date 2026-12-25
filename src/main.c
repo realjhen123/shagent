@@ -78,18 +78,18 @@ int main() {
 			else if (str_compare_front(input_str, "/save") ||
 				str_compare_front(input_str, "/analyze") ||
 				str_compare_front(input_str, "/load")) {
-				fs_mkdir_p(".shagent");
 				char path[512] = "";
 				char* space = strchr(input_str, ' ');
+				if (!ctx->name) {
+					buffer_err_t t = buffer_init(&ctx->name, 255);
+					if (t != buffer_succeed) {
+						SHAGENT_ERR("ctx->name", buffer, t);
+						return 0;
+					}
+				}
 				if (space) {
 					++space;
-					if (!ctx->name) {
-						buffer_err_t t = buffer_init(&ctx->name, 255);
-						if (t != buffer_succeed) {
-							SHAGENT_ERR("ctx->name", buffer, t);
-							return 0;
-						}
-					}
+					
 					ctx->name->len = 0;
 
 					if (strlen(space) >= 255) {
@@ -107,13 +107,8 @@ int main() {
 					strcat(path, ".jsonl");
 				}
 				else {
-					if (!ctx->name) {
-						buffer_err_t t = buffer_init(&ctx->name, 255);
-						if (t != buffer_succeed) {
-							SHAGENT_ERR("ctx->name", buffer, t);
-							return 0;
-						}
-
+					if (!fs_is_valid_filename(ctx->name->data) || ctx->name->len >= 255) {
+						ctx->name->len = 0;
 						fputs("session name:", stdout);
 						char ins[255];
 						fgets(ins, 255, stdin);
@@ -122,36 +117,28 @@ int main() {
 							fputs("Input Not valid filename\n", stdout);
 							continue;
 						}
-
-						t = buffer_append(ctx->name, ins, strlen(ins), 1);
+						buffer_err_t t = buffer_append(ctx->name, ins, strlen(ins), 1);
 						if (t != buffer_succeed) {
 							SHAGENT_ERR("ctx->name", buffer, t);
 							BUFFER_DEBUG("ctx->name", ctx->name);
 							return 0;
 						}
 					}
-					else {
-						if (!fs_is_valid_filename(ctx->name->data) || ctx->name->len >= 255) {
-							ctx->name->len = 0;
-							fputs("session name:", stdout);
-							char ins[255];
-							fgets(ins, 255, stdin);
-							ins[strcspn(ins, "\r\n")] = '\0';
-							if (!fs_is_valid_filename(ins)) {
-								fputs("Input Not valid filename\n", stdout);
-								continue;
-							}
-							buffer_err_t t = buffer_append(ctx->name, ins, strlen(ins), 1);
-							if (t != buffer_succeed) {
-								SHAGENT_ERR("ctx->name", buffer, t);
-								BUFFER_DEBUG("ctx->name", ctx->name);
-								return 0;
-							}
-						}
-					}
 					if (ctx->name->len >= 255) {
-						fputs("Session Name Too long.", stdout);
+						fputs("Session Name Too long.\n", stdout);
 						continue;
+					}
+					fputs("Session dir (~ or .):", stdout);
+					char u = fgetc(stdin);
+					if (u == '~') {
+						const char* home =
+#ifdef __linux
+							getenv("HOME");
+#elif defined(_WIN32)
+							getenv("USERPROFILE");
+#else
+							".";
+#endif
 					}
 					strcat(path, ".shagent/");
 					strcat(path, ctx->name->data);
