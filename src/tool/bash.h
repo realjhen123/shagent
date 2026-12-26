@@ -152,7 +152,6 @@ Run commands in a bash shell\\n\
 Make at most one tool call per response;\
 if multiple steps are needed, call one tool and wait for its result before proceeding,\
 and never make parallel or batch tool calls.\
-Append 2>&1 and < /dev/null anytime\
 \",\"parameters\":{\
 \"type\":\"object\",\
 \"properties\":{\

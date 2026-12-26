@@ -1,4 +1,6 @@
 .vs/
 out/
 build/
-src/config.h
+config.h
+.shagent/
+compile_commands.json

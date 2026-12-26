@@ -1,5 +1,6 @@
 #include "net.h"
 #include "config.h"
+#include "ui.h"
 
 size_t callback_sse(char* contents, size_t size, size_t nmemb, void* userp) {
 	const size_t srctotal = size * nmemb;
@@ -82,7 +83,7 @@ size_t callback_sse(char* contents, size_t size, size_t nmemb, void* userp) {
 			return -1;
 		
 		int ex = sse->func(sse->buf_free, sse->func_userp);
-		if (ex != sse_parse_continue && ex != sse_parse_succeed) {
+		if (ex != sse_parse_continue && ex != sse_parse_succeed && ex != sse_protocol_error) {
 			fprintf(stdout, "[ERROR]sse_parse_err_t:%d", ex);
 			BUFFER_DEBUG("sse->buf_free", sse->buf_free);
 			return -1;
@@ -101,7 +102,6 @@ size_t callback_sse(char* contents, size_t size, size_t nmemb, void* userp) {
 int sse_parse(void* c, void* userp) {
 	buffer* buf = c;
 	int ret = 0;
-	int isjson = 0;
 	llm_response_t* llm_response = userp;
 	if (!userp) {
 		return sse_llm_response_null_pointer;
@@ -117,8 +117,6 @@ int sse_parse(void* c, void* userp) {
 	if (!json_begin) {
 		return sse_parse_continue;
 	}
-	else
-		isjson = 1;
 	json_object* root = json_tokener_parse(json_begin);
 	if (!root) {
 		return sse_parse_json_analyze_root_error;
@@ -169,15 +167,13 @@ int sse_parse(void* c, void* userp) {
 		if (llm_response->done_reasoning == 0) {
 			fputc('\n', stdout);
 		}
-		fputs("\033[0m", stdout);
-		fflush(stdout);
 		llm_response->done_reasoning = 1;
 		s = json_object_get_string(content);
 		if (!s) {
 			ret = sse_parse_continue;
 			goto sse_clean;
 		}
-		fprintf(stdout, "%s", s);
+		ui_print_token_md(llm_response->ui_ctx, s, 0);
 		int e = buffer_append(llm_response->content, s, strlen(s), 1);
 		if (e != buffer_succeed) {
 			ret = 1000 + e;
@@ -185,8 +181,6 @@ int sse_parse(void* c, void* userp) {
 		}
 	}
 	else if (reasoning) {
-		fputs("\033[2m\033[3m\033[24m", stdout);
-		fflush(stdout);
 		llm_response->done_reasoning = 0;
 		s = json_object_get_string(reasoning);
 		
@@ -194,7 +188,7 @@ int sse_parse(void* c, void* userp) {
 			ret = sse_parse_continue;
 			goto sse_clean;
 		}
-		fprintf(stdout, "%s", s);
+		ui_print_token_md(llm_response->ui_ctx, s, 1);
 		int e = buffer_append(llm_response->reasoning, s, strlen(s), 1);
 		if (e != buffer_succeed) {
 			ret = 1000 + e;
@@ -215,7 +209,7 @@ int sse_parse(void* c, void* userp) {
 				ret = sse_parse_continue;
 				goto sse_clean;
 			}
-			for (int i = 0; i < llm_response->n_toollist; i++) {
+			for (size_t i = 0; i < llm_response->n_toollist; i++) {
 				if (!strcmp(llm_response->toollist[i]->name,name)) {
 					llm_response->toolcall.id = i;
 					break;
@@ -242,7 +236,7 @@ int sse_parse(void* c, void* userp) {
 				ret = sse_parse_continue;
 				goto sse_clean;
 			}
-			fprintf(stdout, "\033[2m\033[3m\033[4m%s", s);
+			ui_print_token_md(llm_response->ui_ctx, s, 2);
 			int e = buffer_append(llm_response->toolcall.para, s, strlen(s), 1);
 			if (e != buffer_succeed) {
 				ret = 1000 + e;
@@ -270,7 +264,7 @@ int chat(json_object* context, sse_t* sse) {
 	curl_easy_setopt(curl_, CURLOPT_POSTFIELDSIZE, strlen(json_object_to_json_string(context)));
 	curl_easy_setopt(curl_, CURLOPT_WRITEFUNCTION, callback_sse);
 	curl_easy_setopt(curl_, CURLOPT_WRITEDATA, sse);
-	CURLcode res = curl_easy_perform(curl_);
+	curl_easy_perform(curl_);
 	curl_slist_free_all(headers);
 	curl_easy_cleanup(curl_);
 	//json_object* receive = json_tokener_parse(buf->data);

@@ -68,6 +68,6 @@ void buffer_debug_print(const char* msg, buffer* p,const char* file, int line) {
 	fputs("===============", stdout);
 	fprintf(stdout, "\n%s %d\nBUFFER_DEBUGER_DATA:\n\n", file, line);
 	fwrite(p->data, 1, p->len, stdout);
-	fprintf(stdout, "\n\nLEN:%lld\tCAP:%lld", p->len, p->cap);
+	fprintf(stdout, "\n\nLEN:%zu\tCAP:%zu", p->len, p->cap);
 	fputs("\n========END=======", stdout);
 }

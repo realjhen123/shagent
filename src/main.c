@@ -9,6 +9,7 @@
 #include <curl/curl.h>
 #include <json-c/json.h>
 #include <locale.h>
+#include <errno.h>
 
 #include "buffer.h"
 #include "fs.h"
@@ -18,13 +19,27 @@
 #include "tool/bash.h"
 #include "ctx_t.h"
 int main() {
+	if (0){
+		// hello message
+		ctx_t* t = NULL;
+		ctx_t_init(&t, 0, 0);
+		ctx_t_think_effect(t, "off");
+		ctx_append_messages(t->root, "system", "you are a friendly assistant, you need to say hello in simple and short.");
+		chat(t->root, t->sse);
+		ctx_t_free(t);
+		fputc('\n', stdout);
+	}
 	setlocale(LC_ALL, "");
+#ifdef __linux__
+	system("stty iutf8");
+#endif
 	ctx_t* ctx = NULL;
 	ctx_t_err_t ctx_t_err = ctx_t_init(&ctx, 1, 1);
 	if (ctx_t_err != ctx_t_succeed) {
 		fprintf(stdout, "[ERROR]ctx_t_err_t:%d\n%s %d", ctx_t_err, __FILE__, __LINE__);
 		return 0;
 	}
+	ctx_t_think_effect(ctx, "high");
 	ctx_t_reg_tool(ctx, tool_bash_reg);
 	buffer_init(&ctx->tool_buf[bash], 4096);
 	int ctx_n = 0;
@@ -44,7 +59,7 @@ int main() {
 			else
 				hasCommand = 0;
 			if (str_compare_front(input_str, "/ctxuse")) {
-				fprintf(stdout, "ctx: %d", ctx_n);
+				fprintf(stdout, "ctx: %d\n", ctx_n);
 				continue;
 			}
 			else if (str_compare_front(input_str,"/ctx")) {
@@ -60,59 +75,153 @@ int main() {
 			else if (str_compare_front(input_str, "/exit")) {
 				break;
 			}
-			
 			else if (str_compare_front(input_str, "/save") ||
 				str_compare_front(input_str, "/analyze") ||
 				str_compare_front(input_str, "/load")) {
-				char* s = strchr(input_str, ' ');;
-				int tag_need_input_fname = 1;
-				int hascache = 0;
-				if (ctx->name) {
-					if (ctx->name->data && str_compare_front(input_str, "/save")) {
-						if (fs_is_valid_filename(ctx->name->data)) {
-							tag_need_input_fname = 0;
-							s = ctx->name->data;
+				char path[512] = "";
+				char* space = strchr(input_str, ' ');
+				if (!ctx->name) {
+					buffer_err_t t = buffer_init(&ctx->name, 255);
+					if (t != buffer_succeed) {
+						SHAGENT_ERR("ctx->name", buffer, t);
+						return 0;
+					}
+				}
+				if (space) {
+					++space;
+					
+					ctx->name->len = 0;
+
+					if (strlen(space) >= 255) {
+						fputs("Input out of range\n", stdout);
+						continue;
+					}
+
+					if (!fs_is_valid_filename(space)) {
+						fputs("Input Not valid filename\n", stdout);
+						continue;
+					}
+					buffer_append(ctx->name, space, strlen(space), 1);
+					strcat(path, ".shagent/");
+					strcat(path, space);
+					strcat(path, ".jsonl");
+				}
+				else {
+					if (!fs_is_valid_filename(ctx->name->data) || ctx->name->len >= 255) {
+						ctx->name->len = 0;
+						fputs("session name:", stdout);
+						char ins[255];
+						fgets(ins, 255, stdin);
+						ins[strcspn(ins, "\r\n")] = '\0';
+						if (!fs_is_valid_filename(ins)) {
+							fputs("Input Not valid filename\n", stdout);
+							continue;
 						}
+						buffer_err_t t = buffer_append(ctx->name, ins, strlen(ins), 1);
+						if (t != buffer_succeed) {
+							SHAGENT_ERR("ctx->name", buffer, t);
+							BUFFER_DEBUG("ctx->name", ctx->name);
+							return 0;
+						}
+					}
+					if (ctx->name->len >= 255) {
+						fputs("Session Name Too long.\n", stdout);
+						continue;
+					}
+					fputs("Session dir (~ or .):", stdout);
+					char u = fgetc(stdin);
+					if (u == '~') {
+						const char* home =
+#ifdef __linux
+							getenv("HOME");
+#elif defined(_WIN32)
+							getenv("USERPROFILE");
+#else
+							".";
+#endif
+					}
+					strcat(path, ".shagent/");
+					strcat(path, ctx->name->data);
+					strcat(path, ".jsonl");
+				}
+				if (str_compare_front(input_str, "/save")) {
+					auto s = ctx_t_save_to_file(ctx, path);
+					if (s == ctx_t_succeed)
+						fputs("DONE\n", stdout);
+					else {
+						SHAGENT_ERR(strerror(errno), ctx_t, s);
+						fputc('\n', stdout);
+					}
+				}
+				else if (str_compare_front(input_str, "/load") || str_compare_front(input_str, "/load")) {
+					if (ctx_t_analyze_from_file(ctx, path) == ctx_t_succeed)
+						fputs("DONE\n", stdout);
+					else
+						fputs("Session not exist\n", stdout);
+				}
+				continue;
+			}
+			else if (str_compare_front(input_str, "/append")) {
+				char role[16];
+				char content[1024];
+				fputs("role:", stdout);
+				fgets(role, 16, stdin);
+				fputs("content:", stdout);
+				fgets(content, 1024, stdin);
+				role[strcspn(role, "\r\n")] = '\0';
+				content[strcspn(content, "\r\n")] = '\0';
+				ctx_append_messages(ctx->root, role, content);
+				continue;
+			}
+			else if (str_compare_front(input_str, "/effect") ||
+				str_compare_front(input_str, "/think")) {
+				char* space = strchr(input_str, ' ');
+				int done = 1;
+				if (space) {
+					++space;
+					if (*space != '\0') {
+						if (str_compare_front(space, "off"))
+							ctx_t_think_effect(ctx, "off");
+						else if (str_compare_front(space, "low"))
+							ctx_t_think_effect(ctx, "low");
+						else if (str_compare_front(space, "medium"))
+							ctx_t_think_effect(ctx, "medium");
+						else if (str_compare_front(space, "high"))
+							ctx_t_think_effect(ctx, "high");
+						else if (str_compare_front(space, "xhigh"))
+							ctx_t_think_effect(ctx, "xhigh");
+						else done = 0;
 					}
 				}
 				else {
-					buffer_init(&ctx->name, 256);
+					done = 0;
 				}
-				fs_mkdir_p(".shagent");
-				char fname[256] = { 0 };
-				if (s && tag_need_input_fname) {
-					if (strlen(s) >= 1)
-						++s;
-					if (fs_is_valid_filename(s)) {
-						ctx->name->len = 0;
-						buffer_append(ctx->name, s, strlen(s), 1);
-						tag_need_input_fname = 0;
-					}
+				if (!done) {
+					fputs("/effect <off | low | medium | high | xhigh>\n", stdout);
 				}
-				while (!fs_is_valid_filename(fname) && tag_need_input_fname) {
-					fprintf(stdout, "session name:");
-					fgets(fname, sizeof(fname), stdin);
-					fname[strcspn(fname, "\r\n")] = '\0';
+				else {
+					fputs("DONE\n", stdout);
 				}
-				buffer* buf;
-				static const char* sf = ".shagent/";
-				static const char* se = ".jsonl";
-				buffer_init(&buf, 1024);
-				buffer_append(buf, sf, strlen(sf), 0);
-				if (tag_need_input_fname) {
-					buffer_append(buf, fname, strlen(fname), 0);
-					buffer_append(ctx->name, fname, strlen(fname), 1);
+			}
+#ifdef __linux
+			else if (str_compare_front(input_str, "/ls")) {
+				FILE* fp = popen("ls .shagent", "r");
+				if (!fp) {
+					perror("popen");
+					return 1;
 				}
-				else
-					buffer_append(buf, s, strlen(s), 0);
-				buffer_append(buf, se, strlen(se), 1);
-				if (str_compare_front(input_str, "/save"))
-					ctx_t_save_to_file(ctx, buf->data);
-				else if (str_compare_front(input_str, "/load") || str_compare_front(input_str, "/load"))
-					ctx_t_analyze_from_file(ctx, buf->data);
-				buffer_free(buf);
+				char buf[256];
+				while (fgets(buf, sizeof(buf), fp) != NULL) {
+					fprintf(stdout, "%s", buf);
+				}
+				int status = pclose(fp);
+				if (status == -1) {
+					perror("pclose");
+					return 1;
+				}
 				continue;
 			}
+#endif
 			else if (input_str[0] == '!') {
 #ifdef __linux__
 				FILE* fp = popen(&input_str[1], "r");
@@ -131,10 +240,13 @@ int main() {
 					perror("pclose");
 					return 1;
 				}
+#else
+				fputs("feature ! only support linux", stdout);
 #endif
 				continue;
 			}
 			else if (input_str[0] == '/') {
+				fputs("No-op\n", stdout);
 				continue;
 			}
 			ctx_append_messages(ctx->root, "user", input_str);
@@ -149,25 +261,13 @@ int main() {
 		ctx_n = ctx_calc_n(ctx->res->usage);
 		ctx->res->done_reasoning = 0;
 		if (ctx->res->hastoolcall == 1) {
-			if (ctx->res->toolcall.id != -1) {
-				char* tool_r = ctx->res->toollist[ctx->res->toolcall.id]
-					->run(ctx->res->toolcall.para, ctx->tool_buf[ctx->res->toolcall.id]);
-				if (!tool_r)
-					return 0;
-				json_object* tp = ctx_make_tools_call(
-					ctx->res->toolcall.callid,
-					ctx->res->toollist[ctx->res->toolcall.id]->name,
-					ctx->res->toolcall.para->data
-				);
-				int e = ctx_append_tools_call(ctx->root, ctx->res->reasoning->data
-					, tp, ctx->res->toolcall.callid);
-				json_object_put(tp);
-
-				e = ctx_append_tool_result(ctx->root, ctx->res->toolcall.callid, tool_r);
-			}
+			ctx_t_toolrun(ctx);
 		}
 		else {
-			ctx_append_messages(ctx->root, "assistant", ctx->res->content->data);
+			if (ctx_append_messages(ctx->root, "assistant", ctx->res->content->data) != 0) {
+				fputs("\n\nctx_append_messages ERROR\n", stdout);
+				return 0;
+			}
 		}
 	} while (true);
 	return 0;
