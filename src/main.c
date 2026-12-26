@@ -81,7 +81,7 @@ int main() {
 				char sessionname[256];
 				char savehome;
 				char* space = strchr(input_str, ' ');
-				if (!ctx->sessionfile && !space) {
+				if (!ctx->sessionfile && space) {
 					buffer_err_t t = buffer_init(&ctx->sessionfile, 255);
 					if (t != buffer_succeed) {
 						SHAGENT_ERR("ctx->sessionfile", buffer, t);
