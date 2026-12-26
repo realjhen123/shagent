@@ -151,6 +151,7 @@ int main() {
 					ctx->sessionfile->len = 0;
 					buffer_append(ctx->sessionfile, &savehome, 1, 0);
 					buffer_append(ctx->sessionfile, "/.shagent/", strlen("/.shagent/"), 0);
+					fs_mkdir_p(ctx->sessionfile->data);
 					buffer_append(ctx->sessionfile, sessionname, strlen(sessionname), 0);
 					buffer_append(ctx->sessionfile, ".jsonl", strlen(".jsonl"), 0);
 				}
