@@ -179,7 +179,7 @@ int main() {
 				int done = 1;
 				if (space) {
 					++space;
-					if (space != '\0') {
+					if (*space != '\0') {
 						if (str_compare_front(space, "off"))
 							ctx_t_think_effect(ctx, "off");
 						else if (str_compare_front(space, "low"))
