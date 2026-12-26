@@ -149,7 +149,7 @@ int main() {
 					}
 
 					ctx->sessionfile->len = 0;
-					buffer_append(ctx->sessionfile, savehome, 1, 0);
+					buffer_append(ctx->sessionfile, &savehome, 1, 0);
 					buffer_append(ctx->sessionfile, "/.shagent/", strlen("/.shagent/"), 0);
 					buffer_append(ctx->sessionfile, sessionname, strlen(sessionname), 0);
 					buffer_append(ctx->sessionfile, ".jsonl", strlen(".jsonl"), 0);
@@ -223,7 +223,7 @@ int main() {
 					
 				}*/
 				if (str_compare_front(input_str, "/save")) {
-					auto s = ctx_t_save_to_file(ctx, ctx->sessionfile);
+					auto s = ctx_t_save_to_file(ctx, ctx->sessionfile->data);
 					if (s == ctx_t_succeed)
 						fputs("DONE\n", stdout);
 					else {
@@ -232,7 +232,7 @@ int main() {
 					}
 				}
 				else if (str_compare_front(input_str, "/load") || str_compare_front(input_str, "/load")) {
-					if (ctx_t_analyze_from_file(ctx, ctx->sessionfile) == ctx_t_succeed)
+					if (ctx_t_analyze_from_file(ctx, ctx->sessionfile->data) == ctx_t_succeed)
 						fputs("DONE\n", stdout);
 					else
 						fputs("Session not exist\n", stdout);
