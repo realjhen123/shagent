@@ -5,7 +5,7 @@ ctx_t_err_t ctx_t_init(ctx_t** ctx_r, int tool_num, int buf_num) {
 	ctx_t* ctx = malloc(sizeof(ctx_t));
 	if (!ctx)
 		CTX_GOTO_ERR(malloc_err, err_clean_ctx);
-	ctx->name = NULL;
+	ctx->sessionfile = NULL;
 
 	if (buf_num <= 0)
 		ctx->tool_buf = NULL;
@@ -85,7 +85,7 @@ ctx_t_err_t ctx_t_free(ctx_t* ctx) {
 	free(ctx->res->toollist);
 	buffer_free(ctx->sse->buf);
 	buffer_free(ctx->sse->buf_free);
-	buffer_free(ctx->name);
+	buffer_free(ctx->sessionfile);
 	free(ctx->tool_buf);
 	buffer_free(ctx->res->toolcall.para);
 	buffer_free(ctx->res->reasoning);
