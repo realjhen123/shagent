@@ -24,7 +24,7 @@ typedef struct ctx_t {
 	json_object* root;
 	llm_response_t* res;
 	sse_t* sse;
-	buffer* name;
+	buffer* sessionfile;
 	buffer** tool_buf;
 }ctx_t;
 
