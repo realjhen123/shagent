@@ -30,4 +30,4 @@ void buffer_swap(buffer* buf1, buffer* buf2);
 #define BUFFER_DEBUG(msg,p) buffer_debug_print(msg,p,__FILE__,__LINE__)
 void buffer_debug_print(const char* msg, buffer* p, const char* file, int line);
 
-#define SHAGENT_ERR(msg, type, err) do{fprintf(stdout, "\n\n[ERROR]\nmsg:%s\n" #type "_err_t" "\t%d\n%s:%d", (msg), (err), __FILE__, __LINE__);}while(0)
+#define SHAGENT_ERR(msg, type, err) do{fprintf(stderr, "\n\n[ERROR]\nmsg:%s\n" #type "_err_t" "\t%d\n%s:%d", (msg), (err), __FILE__, __LINE__);}while(0)
