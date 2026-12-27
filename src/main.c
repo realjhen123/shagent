@@ -95,8 +95,7 @@ int main() {
 				else {
 					char* space = strchr(input_str, ' ');
 					if (space)
-						if (space[1] != '\0')
-							need_input = 1;
+						need_input = 1;
 				}
 				if (need_input) {
 					char in_sessionname[256];
