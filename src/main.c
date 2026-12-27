@@ -52,10 +52,7 @@ int main() {
 				fputc('\n', stdout);
 			fputc('>', stdout);
 			fflush(stdout);
-			{
-				int _r_tmp;
-				while ((_r_tmp = getchar()) != '\n' && _r_tmp != EOF);
-			}
+			
 			fgets(input_str, 256, stdin);
 			input_str[strcspn(input_str, "\r\n")] = '\0';
 			if (input_str[0] == '/' || input_str[0] == '!')
@@ -105,6 +102,10 @@ int main() {
 					fputs("Save home (~ or .):", stdout);
 					in_savehome = fgetc(stdin);
 					in_sessionname[strcspn(in_sessionname, "\r\n")] = '\0';
+					{
+						int _r_tmp;
+						while ((_r_tmp = getchar()) != '\n' && _r_tmp != EOF);
+					}
 
 					if (!fs_is_valid_filename(in_sessionname)) {
 						fputs("Input Not valid filename\n", stderr);
