@@ -112,7 +112,7 @@ int main() {
 						continue;
 					}
 					if (in_savehome != '~' && in_savehome != '.') {
-						fputs("/save or /load <session name> <savehome: ~ | .>", stderr);
+						fputs("Save home need ~ or .", stderr);
 						continue;
 					}
 
