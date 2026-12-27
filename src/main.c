@@ -200,7 +200,8 @@ int main() {
 			}
 #ifdef __linux
 			else if (str_compare_front(input_str, "/ls")) {
-				FILE* fp = popen("if [ \"$(pwd)\" = \"$HOME\" ]; then ls .shagent/sessions; else ls ~/.shagent/sessions; fi", "r");
+				FILE* fp = popen("if [ ! \"$(pwd)\" = \"$HOME\" ];\
+then echo on $(pwd);ls $(pwd)/.shagent/sessions;fi;echo on $HOME; ls ~/.shagent/sessions;", "r");
 				if (!fp) {
 					perror("popen");
 					return 1;
