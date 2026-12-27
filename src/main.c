@@ -125,158 +125,20 @@ int main() {
 					ctx->sessionname->len = 0;
 					buffer_append(ctx->sessionname, in_sessionname, strlen(in_sessionname), 1);
 					ctx->sessionfile->len = 0;
-					buffer_append(ctx->sessionfile, &in_savehome, 1, 0);
+					const char* home =
+#ifdef __linux__
+						getenv("HOME");
+#elif defined(_WIN32)
+						getenv("USERPROFILE");
+#else
+						".";
+#endif
+					buffer_append(ctx->sessionfile, home, strlen(home), 0);
 					buffer_append(ctx->sessionfile, "/.shagent/sessions/", strlen("/.shagent/sessions/"), 0);
 					fs_mkdir_p(ctx->sessionfile->data);
 					buffer_append(ctx->sessionfile, in_sessionname, strlen(in_sessionname), 0);
 					buffer_append(ctx->sessionfile, ".jsonl", strlen(".jsonl"), 1);
 				}
-				/*
-				char sessionname[256];
-				char savehome;
-				char* space = strchr(input_str, ' ');
-				if (!ctx->sessionfile && space) {
-					buffer_err_t t = buffer_init(&ctx->sessionfile, 255);
-					if (t != buffer_succeed) {
-						SHAGENT_ERR("ctx->sessionfile", buffer, t);
-						return 0;
-					}
-
-					if (space) {
-						++space;
-						if (*space == '\0') {
-							fputs("Input End of space\n", stderr);
-							continue;
-						}
-						char* secondspace = strchr(space, ' ');
-						if (!secondspace) {
-							fputs("/save or /load <session name> <savehome: ~ | .>", stderr);
-							continue;
-						}
-						++secondspace;
-						if (*secondspace == '\0') {
-							fputs("Input End of space\n", stderr);
-							continue;
-						}
-						if (*secondspace != '~' && *secondspace != '.') {
-							fputs("/save or /load <session name> <savehome: ~ | .>", stderr);
-							continue;
-						}
-						savehome = *secondspace;
-						if (strlen(space) >= 255) {
-							fputs("Input out of range\n", stderr);
-							continue;
-						}
-						if (!fs_is_valid_filename(space)) {
-							fputs("Input Not valid filename\n", stderr);
-							continue;
-						}
-
-						memcpy(sessionname, space, strlen(space));
-					}
-					else {
-						if (ctx->sessionfile->len != 0) {
-							if (ctx->sessionfile->len >= 512) {
-								fputs("Session Name Too long.\n", stderr);
-								continue;
-							}
-							if (!fs_is_valid_filename(ctx->sessionfile->data)) {
-								fputs("Input Not valid filename\n", stderr);
-								continue;
-							}
-						}
-						else {
-							fputs("Session name:", stdout);
-							fgets(sessionname, 255, stdin);
-							sessionname[strcspn(sessionname, "\r\n")] = '\0';
-							if (!fs_is_valid_filename(sessionname)) {
-								fputs("Input Not valid filename\n", stderr);
-								continue;
-							}
-							fputs("Save home (~ or .):", stdout);
-							savehome = fgetc(stdin);
-							if (savehome != '~' && savehome != '.') {
-								fputs("/save or /load <session name> <savehome: ~ | .>", stderr);
-								continue;
-							}
-						}
-					}
-
-					ctx->sessionfile->len = 0;
-					buffer_append(ctx->sessionfile, &savehome, 1, 0);
-					buffer_append(ctx->sessionfile, "/.shagent/", strlen("/.shagent/"), 0);
-					fs_mkdir_p(ctx->sessionfile->data);
-					buffer_append(ctx->sessionfile, sessionname, strlen(sessionname), 0);
-					buffer_append(ctx->sessionfile, ".jsonl", strlen(".jsonl"), 0);
-				}
-				/*
-				if (space) {
-					++space;
-					if (*space == '\0') {
-						fputs("Input End of space\n", stderr);
-						continue;
-					}
-					if (strlen(space) >= 255) {
-						fputs("Input out of range\n", stderr);
-						continue;
-					}
-					if (!fs_is_valid_filename(space)) {
-						fputs("Input Not valid filename\n", stderr);
-						continue;
-					}
-
-					ctx->sessionfile->len = 0;
-					buffer_append(ctx->sessionfile, ".shagent/",strlen(".shagent/"), 0);
-					buffer_append(ctx->sessionfile, space, strlen(space), 0);
-					buffer_append(ctx->sessionfile, ".jsonl", strlen(".jsonl"), 1);
-				}
-				else {
-					if (ctx->sessionfile->len != 0) {
-						if (ctx->sessionfile->len >= 255) {
-							fputs("Session Name Too long.\n", stderr);
-							continue;
-						}
-						if (!fs_is_valid_filename(ctx->sessionfile->data)) {
-							fputs("Input Not valid filename\n", stderr);
-							continue;
-						}
-					}
-					fputs("Session name:", stdout);
-					char ins[255];
-					fgets(ins, 255, stdin);
-					ins[strcspn(ins, "\r\n")] = '\0';
-					if (!fs_is_valid_filename(ins)) {
-						fputs("Input Not valid filename\n", stderr);
-						continue;
-					}
-					fputs("Session dir (~ or .):", stdout);
-					char u = fgetc(stdin);
-					const char* home = NULL;
-					if (u == '~') {
-						home =
-#ifdef __linux
-							getenv("HOME");
-#elif defined(_WIN32)
-							getenv("USERPROFILE");
-#else
-							".";
-#endif
-					}
-					else if (u == '.') {
-						home = ".";
-					}
-					buffer_err_t t = buffer_append(ctx->sessionfile, ins, strlen(ins), 1);
-					ctx->sessionfile->len = 0;
-					buffer_append(ctx->sessionfile, ".shagent/", strlen(".shagent/"), 0);
-					buffer_append(ctx->sessionfile, ins, strlen(ins), 0);
-					buffer_append(ctx->sessionfile, ".jsonl", strlen(".jsonl"), 1);
-					if (t != buffer_succeed) {
-						SHAGENT_ERR("ctx->sessionfile", buffer, t);
-						BUFFER_DEBUG("ctx->sessionfile", ctx->sessionfile);
-						return 0;
-					}
-					
-				}*/
 				if (str_compare_front(input_str, "/save")) {
 					auto s = ctx_t_save_to_file(ctx, ctx->sessionfile->data);
 					if (s == ctx_t_succeed)
