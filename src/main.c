@@ -78,6 +78,50 @@ int main() {
 			else if (str_compare_front(input_str, "/save") ||
 				str_compare_front(input_str, "/analyze") ||
 				str_compare_front(input_str, "/load")) {
+				int need_input = 0;
+				if (!ctx->sessionfile) {
+					buffer_err_t t = buffer_init(&ctx->sessionfile, 255);
+					if (t != buffer_succeed) {
+						SHAGENT_ERR("ctx->sessionfile", buffer, t);
+						return 0;
+					}
+
+					need_input = 1;
+				}
+				else {
+					char* space = strchr(input_str, ' ');
+					if (space[1] != '\0')
+						need_input = 1;
+				}
+				if (need_input) {
+					char in_sessionname[256];
+					char in_savehome;
+					fputs("Session name:", stdout);
+					fgets(in_sessionname, sizeof(in_sessionname), stdin);
+					fputs("Save home (~ or .):", stdout);
+					in_savehome = fgetc(stdin);
+					in_sessionname[strcspn(in_sessionname, "\r\n")] = '\0';
+
+					if (!fs_is_valid_filename(in_sessionname)) {
+						fputs("Input Not valid filename\n", stderr);
+						continue;
+					}
+					if (in_savehome != '~' && in_savehome != '.') {
+						fputs("/save or /load <session name> <savehome: ~ | .>", stderr);
+						continue;
+					}
+
+					ctx->sessionfile->len = 0;
+					buffer_append(ctx->sessionfile, &in_savehome, 1, 0);
+					if (in_savehome == '~') {
+
+					}
+					buffer_append(ctx->sessionfile, "/.shagent/", strlen("/.shagent/"), 0);
+					fs_mkdir_p(ctx->sessionfile->data);
+					buffer_append(ctx->sessionfile, in_sessionname, strlen(in_sessionname), 0);
+					buffer_append(ctx->sessionfile, ".jsonl", strlen(".jsonl"), 0);
+				}
+				/*
 				char sessionname[256];
 				char savehome;
 				char* space = strchr(input_str, ' ');

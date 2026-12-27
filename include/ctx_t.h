@@ -25,6 +25,7 @@ typedef struct ctx_t {
 	llm_response_t* res;
 	sse_t* sse;
 	buffer* sessionfile;
+	buffer* sessionname;
 	buffer** tool_buf;
 }ctx_t;
 
