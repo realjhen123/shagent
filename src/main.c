@@ -134,7 +134,7 @@ int main() {
 						".";
 #endif
 					buffer_append(ctx->sessionfile, home, strlen(home), 0);
-					buffer_append(ctx->sessionfile, "/.shagent/sessions/", strlen("/.shagent/sessions/"), 0);
+					buffer_append(ctx->sessionfile, "/.shagent/sessions/", strlen("/.shagent/sessions/"), 1);
 					fs_mkdir_p(ctx->sessionfile->data);
 					buffer_append(ctx->sessionfile, in_sessionname, strlen(in_sessionname), 0);
 					buffer_append(ctx->sessionfile, ".jsonl", strlen(".jsonl"), 1);
@@ -200,7 +200,7 @@ int main() {
 			}
 #ifdef __linux
 			else if (str_compare_front(input_str, "/ls")) {
-				FILE* fp = popen("ls .shagent/sessions && ls ~/.shagent/sessions", "r");
+				FILE* fp = popen("if [ \"$(pwd)\" = \"$HOME\" ]; then ls .shagent/sessions; else ls ~/.shagent/sessions; fi", "r");
 				if (!fp) {
 					perror("popen");
 					return 1;
