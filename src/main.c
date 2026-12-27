@@ -200,7 +200,7 @@ int main() {
 			}
 #ifdef __linux
 			else if (str_compare_front(input_str, "/ls")) {
-				FILE* fp = popen("ls .shagent", "r");
+				FILE* fp = popen("ls .shagent/sessions && ls ~/.shagent/sessions", "r");
 				if (!fp) {
 					perror("popen");
 					return 1;
