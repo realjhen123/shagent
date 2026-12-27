@@ -109,7 +109,7 @@ int main() {
 					fputs("Save home (~ or .):", stdout);
 					in_savehome = fgetc(stdin);
 					in_sessionname[strcspn(in_sessionname, "\r\n")] = '\0';
-					{
+					if (in_savehome != '\n') {
 						int _r_tmp;
 						while ((_r_tmp = getchar()) != '\n' && _r_tmp != EOF);
 					}
