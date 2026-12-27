@@ -89,6 +89,13 @@ int main() {
 
 					need_input = 1;
 				}
+				if (!ctx->sessionname) {
+					buffer_err_t t = buffer_init(&ctx->sessionname, 255);
+					if (t != buffer_succeed) {
+						SHAGENT_ERR("ctx->sessionname", buffer, t);
+						return 0;
+					}
+				}
 				else {
 					char* space = strchr(input_str, ' ');
 					if (space)
@@ -115,7 +122,8 @@ int main() {
 						fputs("Save home need ~ or .", stderr);
 						continue;
 					}
-
+					ctx->sessionname->len = 0;
+					buffer_append(ctx->sessionname, in_sessionname, strlen(in_sessionname), 1);
 					ctx->sessionfile->len = 0;
 					buffer_append(ctx->sessionfile, &in_savehome, 1, 0);
 					buffer_append(ctx->sessionfile, "/.shagent/sessions/", strlen("/.shagent/sessions/"), 0);
