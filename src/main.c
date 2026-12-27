@@ -113,10 +113,7 @@ int main() {
 
 					ctx->sessionfile->len = 0;
 					buffer_append(ctx->sessionfile, &in_savehome, 1, 0);
-					if (in_savehome == '~') {
-
-					}
-					buffer_append(ctx->sessionfile, "/.shagent/", strlen("/.shagent/"), 0);
+					buffer_append(ctx->sessionfile, "/.shagent/sessions/", strlen("/.shagent/sessions/"), 0);
 					fs_mkdir_p(ctx->sessionfile->data);
 					buffer_append(ctx->sessionfile, in_sessionname, strlen(in_sessionname), 0);
 					buffer_append(ctx->sessionfile, ".jsonl", strlen(".jsonl"), 0);
