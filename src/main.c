@@ -52,6 +52,10 @@ int main() {
 				fputc('\n', stdout);
 			fputc('>', stdout);
 			fflush(stdout);
+			{
+				int _r_tmp;
+				while ((_r_tmp = getchar()) != '\n' && _r_tmp != EOF);
+			}
 			fgets(input_str, 256, stdin);
 			input_str[strcspn(input_str, "\r\n")] = '\0';
 			if (input_str[0] == '/' || input_str[0] == '!')
