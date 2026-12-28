@@ -18,6 +18,10 @@ typedef struct skill_t{
 	buffer* fullcontent;
 }skill_t;
 
+typedef struct skill_list_n_t{
+	skill_t* d;
+	struct skill_list_n_t* next;
+}skill_list_n_t;
 skill_err_t skill_analyze_from_file(skill_t* skill, const char* filepath);
-skill_err_t skill_append_system_prompt(buffer* prompt, const char* dirpath, skill_t* skill);
+skill_err_t skill_analyze_dir(skill_list_n_t* skills, const char* dirpath);
 #endif //__linux__

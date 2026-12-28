@@ -35,7 +35,7 @@ skill_err_t skill_analyze_from_file(skill_t* skill, const char* filepath){
 	return skill_succeed;
 	
 }
-skill_err_t skill_append_system_prompt(buffer* prompt, const char* dirpath, skill_t* skill){
+skill_err_t skill_analyze_dir(skill_list_n_t* skills,const char* dirpath){
 	DIR* dir;
 	struct dirent* entry;
 	
@@ -43,18 +43,23 @@ skill_err_t skill_append_system_prompt(buffer* prompt, const char* dirpath, skil
 
 	if (!dir)
 			return skill_err_opendir;
-	buffer_init(&skill->des, 1024);
-	buffer_init(&skill->fullcontent, 1024);
-	buffer_init(&skill->name, 1024);
-
+	
+	skill_list_n_t* head = skills;
+	skill_list_n_t* end = skills;
 	while ((entry = readdir(dir)) != NULL){
+		head->d = malloc(sizeof(skill_t));
+		buffer_init(&head->d->des, 1024);
+		buffer_init(&head->d->fullcontent, 1024);
+		buffer_init(&head->d->name, 1024);
 		char filerpath[1024];
 		snprintf(filerpath, sizeof(filerpath), "%s/%s/SKILL.md", dirpath, entry->d_name);
-		fputs(filerpath,stderr);
-		fputc('\n',stderr);
-		skill_err_t t = skill_analyze_from_file(skill, filerpath);
+		skill_err_t t = skill_analyze_from_file(head->d, filerpath);
+		head->next = malloc(sizeof(skill_list_n_t));
+		end = head;
+		head = head->next;
 	}
-
+	free(head);
+	end->next = NULL;
 	free(dir);
 }
 #endif //__linux__
