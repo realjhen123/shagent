@@ -133,7 +133,11 @@ int main() {
 #else
 						".";
 #endif
-					buffer_append(ctx->sessionfile, home, strlen(home), 0);
+					;
+					if (in_savehome == '~')
+						buffer_append(ctx->sessionfile, home, strlen(home), 0);
+					else
+						buffer_append(ctx->sessionfile, ".", strlen("."), 0);
 					buffer_append(ctx->sessionfile, "/.shagent/sessions/", strlen("/.shagent/sessions/"), 1);
 					fs_mkdir_p(ctx->sessionfile->data);
 					buffer_append(ctx->sessionfile, in_sessionname, strlen(in_sessionname), 0);
