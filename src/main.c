@@ -201,6 +201,7 @@ int main() {
 				else {
 					fputs("DONE\n", stdout);
 				}
+				continue;
 			}
 #ifdef __linux
 			else if (str_compare_front(input_str, "/ls")) {
