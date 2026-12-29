@@ -14,10 +14,5 @@ int main() {
 				}
 		}
 		head = list;
-		while (head){
-				skill_free(head->d);
-				head->d = NULL;
-				head = head->next;
-		}
-		free(list);
+		skill_list_free(list);	
 }

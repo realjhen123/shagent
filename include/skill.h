@@ -25,6 +25,7 @@ typedef struct skill_list_n_t{
 }skill_list_n_t;
 skill_err_t skill_init(skill_t** skill);
 skill_err_t skill_free(skill_t* skill);
+skill_err_t skill_list_free(skill_list_n_t* first);
 skill_err_t skill_analyze_from_file(skill_t* skill, const char* filepath);
 skill_err_t skill_analyze_dir(skill_list_n_t* skills, const char* dirpath);
 #endif //__linux__

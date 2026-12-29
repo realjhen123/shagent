@@ -33,6 +33,15 @@ skill_err_t skill_free(skill_t* skill){
 		free(skill);
 		return skill_succeed;
 }
+skill_err_t skill_list_free(skill_list_n_t* first){
+		while (first){
+				skill_free(first->d);
+				skill_list_n_t* last = first;
+				first = first->next;
+				free(last);
+		}
+		return skill_succeed;
+}
 skill_err_t skill_analyze_from_file(skill_t* skill, const char* filepath){
 		FILE* fp = fopen(filepath, "r");
 		if (!fp)
@@ -49,11 +58,16 @@ skill_err_t skill_analyze_from_file(skill_t* skill, const char* filepath){
 				else if (!endofhead && 
 								(str_compare_front(inbuf,"name:") || str_compare_front(inbuf, "description:"))){
 						char* space = strchr(inbuf, ' ');
-						if (!space)
+						if (!space){
+								free(inbuf);
+								fclose(fp);
 								return skill_err_null_skill;
-
-						if (*++space == '\0')
+						}
+						if (*++space == '\0'){
+								free(inbuf);
+								fclose(fp);
 								return skill_err_null_skill;
+						}
 						space[strcspn(space,"\r\n")] = '\0';
 						if (skill && str_compare_front(inbuf, "name:"))
 								buffer_append(skill->name, space, strlen(space), 1);
@@ -84,6 +98,8 @@ skill_err_t skill_analyze_dir(skill_list_n_t* skills,const char* dirpath){
 						head->next = NULL;
 						skill_init(&head->d);
 				}
+				if (!strcmp(entry->d_name,"..") || !strcmp(entry->d_name,"."))
+						continue;
 				char filerpath[1024];
 				snprintf(filerpath, sizeof(filerpath), "%s/%s/SKILL.md", dirpath, entry->d_name);
 				skill_err_t t = skill_analyze_from_file(head->d, filerpath);
@@ -98,6 +114,7 @@ skill_err_t skill_analyze_dir(skill_list_n_t* skills,const char* dirpath){
 		skill_free(head->d);
 		free(head);
 		end->next = NULL;
-		free(dir);
+		closedir(dir);
+		return skill_succeed;
 }
 #endif //__linux__
