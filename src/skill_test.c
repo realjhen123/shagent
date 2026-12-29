@@ -8,15 +8,14 @@ int main() {
 		skill_list_n_t* head = list;
 		while (head) {
 				if (head->d){	
-						fputs(head->d->name->data, stderr);
-						fputc('\n', stdout);
+						fputs(head->d->name->data, stdout);
+						fputc('\n',stdout);
 						head = head->next;
 				}
 		}
 		head = list;
 		while (head){
 				skill_free(head->d);
-				free(head->d);
 				head->d = NULL;
 				head = head->next;
 		}

@@ -30,6 +30,7 @@ skill_err_t skill_free(skill_t* skill){
 		buffer_free(skill->des);
 		buffer_free(skill->fullcontent);
 		buffer_free(skill->name);
+		free(skill);
 		return skill_succeed;
 }
 skill_err_t skill_analyze_from_file(skill_t* skill, const char* filepath){
@@ -53,6 +54,7 @@ skill_err_t skill_analyze_from_file(skill_t* skill, const char* filepath){
 
 						if (*++space == '\0')
 								return skill_err_null_skill;
+						space[strcspn(space,"\r\n")] = '\0';
 						if (skill && str_compare_front(inbuf, "name:"))
 								buffer_append(skill->name, space, strlen(space), 1);
 						else if (skill && str_compare_front(inbuf, "description:"))
@@ -79,7 +81,6 @@ skill_err_t skill_analyze_dir(skill_list_n_t* skills,const char* dirpath){
 		skill_list_n_t* end = skills;
 		while ((entry = readdir(dir)) != NULL){
 				if (!head->d){
-						head->d = malloc(sizeof(skill_t));
 						head->next = NULL;
 						skill_init(&head->d);
 				}
@@ -94,7 +95,7 @@ skill_err_t skill_analyze_dir(skill_list_n_t* skills,const char* dirpath){
 						head->next = NULL;
 				}
 		}
-		free(head->d);
+		skill_free(head->d);
 		free(head);
 		end->next = NULL;
 		free(dir);
