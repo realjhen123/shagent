@@ -36,6 +36,7 @@ skill_err_t skill_free(skill_t* skill){
 		buffer_free(skill->fullcontent);
 		buffer_free(skill->name);
 		buffer_free(skill->dirpath);
+		free(skill);
 		return skill_succeed;
 }
 skill_err_t skill_list_free(skill_list_n_t* first){

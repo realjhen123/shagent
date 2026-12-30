@@ -203,17 +203,28 @@ ctx_t_err_t ctx_t_think_effect(ctx_t* ctx,const char* effect) {
 ctx_t_err_t ctx_t_systemprompt(ctx_t* ctx, buffer* prompt){
 	ctx_t_err_t ret = ctx_t_succeed;
 	if (!prompt){
-		prompt = malloc(sizeof(buffer));
-		if (!prompt)
-			return ctx_t_malloc_err;
-		buffer_err_t t = buffer_init(&prompt,1024);
-		if (t != buffer_succeed){
-			ret = ctx_t_malloc_err;
-			goto err_cleanup;
-		}
+		ret = ctx_t_nullptr;
+		goto err_cleanup;
 	}
-
-	buffer_append(prompt, "<skill>",strlen("<skill>"),1);
+#ifdef __linux__
+	buffer_char(prompt, "<skill>\n");
+	skill_list_n_t* skill_head = ctx->skill;
+	while (skill_head){
+		if (skill_head->d){
+			buffer_char(prompt,"\t<name>");
+			buffer_char(prompt, skill_head->d->name->data);
+			buffer_char(prompt,"</name>\n");
+			buffer_char(prompt,"\t<description>");
+			buffer_char(prompt, skill_head->d->des->data);
+			buffer_char(prompt,"</description>\n");
+			buffer_char(prompt,"\t<location>");
+			buffer_char(prompt, skill_head->d->dirpath->data);
+			buffer_char(prompt,"</location>");
+		}
+		skill_head = skill_head->next;
+	}
+	buffer_char(prompt, "\n</skill>");
+#endif // __linux__
 	return ret;
 err_cleanup:
 	free(prompt);

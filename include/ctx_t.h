@@ -13,7 +13,8 @@ typedef enum ctx_t_err_t {
 	ctx_t_json_err,
 	ctx_t_toolrun_id_out_of_range,
 	ctx_t_toolrun_run_func_is_null,
-	ctx_t_toolrun_error
+	ctx_t_toolrun_error,
+	ctx_t_nullptr
 }ctx_t_err_t;
 typedef struct llm_model_t {
 	const char* name;
