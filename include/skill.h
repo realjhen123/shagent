@@ -17,6 +17,7 @@ typedef struct skill_t{
 	buffer* name;
 	buffer* des;
 	buffer* fullcontent;
+	buffer* dirpath;
 }skill_t;
 
 typedef struct skill_list_n_t{

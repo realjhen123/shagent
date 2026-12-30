@@ -15,9 +15,14 @@ skill_err_t skill_init(skill_t** skill){
 		t = buffer_init(&skilltarget->name, 1024);
 		if (t != buffer_succeed)
 				goto skill_init_err_name;
+		t = buffer_init(&skilltarget->dirpath,1024);
+		if (t != buffer_succeed)
+				goto skill_init_err_dirpath;
 
 		*skill = skilltarget;
 		return skill_succeed;
+skill_init_err_dirpath:
+		buffer_free(skilltarget->name);
 skill_init_err_name:
 		buffer_free(skilltarget->fullcontent);
 skill_init_err_fc:
@@ -30,7 +35,7 @@ skill_err_t skill_free(skill_t* skill){
 		buffer_free(skill->des);
 		buffer_free(skill->fullcontent);
 		buffer_free(skill->name);
-		free(skill);
+		buffer_free(skill->dirpath);
 		return skill_succeed;
 }
 skill_err_t skill_list_free(skill_list_n_t* first){
@@ -104,6 +109,9 @@ skill_err_t skill_analyze_dir(skill_list_n_t* skills,const char* dirpath){
 				snprintf(filerpath, sizeof(filerpath), "%s/%s/SKILL.md", dirpath, entry->d_name);
 				skill_err_t t = skill_analyze_from_file(head->d, filerpath);
 				if (t == skill_succeed){
+						buffer_err_t e = buffer_init(&head->d->fullcontent, 1024);
+						if (e != buffer_succeed)
+								return skill_err_malloc;
 						head->next = malloc(sizeof(skill_list_n_t));
 						end = head;
 						head = head->next;
