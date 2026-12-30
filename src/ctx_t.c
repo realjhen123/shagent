@@ -53,7 +53,7 @@ ctx_t_err_t ctx_t_init(ctx_t** ctx_r, int tool_num, int buf_num) {
 	e |= buffer_init(&ctx->res->toolcall.para, 4096);
 	if (e)
 		CTX_GOTO_ERR(malloc_err, err_clean_res);
-	
+
 	ctx->sse->buf = NULL;
 	ctx->sse->buf_free = NULL;
 	ctx->sse->func = sse_parse;
@@ -177,13 +177,13 @@ ctx_t_err_t ctx_t_toolrun(ctx_t* ctx) {
 		return ctx_t_toolrun_run_func_is_null;
 
 	json_object* tp = ctx_make_tools_call(
-		ctx->res->toolcall.callid,
-		ctx->res->toollist[ctx->res->toolcall.id]->name,
-		ctx->res->toolcall.para->data
-	);
+			ctx->res->toolcall.callid,
+			ctx->res->toollist[ctx->res->toolcall.id]->name,
+			ctx->res->toolcall.para->data
+			);
 
 	int e = ctx_append_tools_call(ctx->root, ctx->res->reasoning->data
-		, tp);
+			, tp);
 	json_object_put(tp);
 
 	e = ctx_append_tool_result(ctx->root, ctx->res->toolcall.callid, tool_r);
