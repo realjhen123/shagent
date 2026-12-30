@@ -1,6 +1,7 @@
 #pragma once
 #include "ctx.h"
 #include "net.h"
+#include "skill.h"
 #include <json-c/json.h>
 
 typedef enum ctx_t_err_t {
@@ -27,6 +28,7 @@ typedef struct ctx_t {
 	buffer* sessionfile;
 	buffer* sessionname;
 	buffer** tool_buf;
+	skill_list_n_t* skill;
 }ctx_t;
 
 ctx_t_err_t ctx_t_init(ctx_t** ctx, int tool_num, int buf_num);

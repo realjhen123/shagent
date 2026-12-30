@@ -7,6 +7,7 @@ ctx_t_err_t ctx_t_init(ctx_t** ctx_r, int tool_num, int buf_num) {
 		CTX_GOTO_ERR(malloc_err, err_clean_ctx);
 	ctx->sessionfile = NULL;
 	ctx->sessionname = NULL;
+	ctx->skill = NULL;
 
 	if (buf_num <= 0)
 		ctx->tool_buf = NULL;
@@ -92,6 +93,7 @@ ctx_t_err_t ctx_t_free(ctx_t* ctx) {
 	buffer_free(ctx->res->toolcall.para);
 	buffer_free(ctx->res->reasoning);
 	buffer_free(ctx->res->content);
+	skill_list_free(ctx->skill);
 	free(ctx->res->toolcall.callid);
 	free(ctx->res->ui_ctx);
 	free(ctx->res);
