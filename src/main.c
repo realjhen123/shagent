@@ -52,7 +52,7 @@ int main() {
 				fputc('\n', stdout);
 			fputc('>', stdout);
 			fflush(stdout);
-			
+
 			fgets(input_str, 256, stdin);
 			input_str[strcspn(input_str, "\r\n")] = '\0';
 			if (input_str[0] == '/' || input_str[0] == '!')
@@ -77,8 +77,8 @@ int main() {
 				break;
 			}
 			else if (str_compare_front(input_str, "/save") ||
-				str_compare_front(input_str, "/analyze") ||
-				str_compare_front(input_str, "/load")) {
+					str_compare_front(input_str, "/analyze") ||
+					str_compare_front(input_str, "/load")) {
 				int need_input = 0;
 				if (!ctx->sessionfile) {
 					buffer_err_t t = buffer_init(&ctx->sessionfile, 255);
@@ -129,9 +129,9 @@ int main() {
 #ifdef __linux__
 						getenv("HOME");
 #elif defined(_WIN32)
-						getenv("USERPROFILE");
+					getenv("USERPROFILE");
 #else
-						".";
+					".";
 #endif
 					;
 					if (in_savehome == '~')
@@ -173,7 +173,7 @@ int main() {
 				continue;
 			}
 			else if (str_compare_front(input_str, "/effect") ||
-				str_compare_front(input_str, "/think")) {
+					str_compare_front(input_str, "/think")) {
 				char* space = strchr(input_str, ' ');
 				int done = 1;
 				if (space) {
@@ -205,7 +205,7 @@ int main() {
 #ifdef __linux
 			else if (str_compare_front(input_str, "/ls")) {
 				FILE* fp = popen("if [ ! \"$(pwd)\" = \"$HOME\" ];\
-then echo on $(pwd);ls $(pwd)/.shagent/sessions;fi;echo on $HOME; ls ~/.shagent/sessions;", "r");
+						then echo on $(pwd);ls $(pwd)/.shagent/sessions;fi;echo on $HOME; ls ~/.shagent/sessions;", "r");
 				if (!fp) {
 					perror("popen");
 					return 1;
