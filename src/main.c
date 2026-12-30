@@ -17,6 +17,7 @@
 #include "net.h"
 #include "tool.h"
 #include "tool/bash.h"
+#include "tool/skill_tool.h"
 #include "ctx_t.h"
 int main() {
 	if (0){
