@@ -144,7 +144,7 @@ int main() {
 					buffer_append(ctx->sessionfile, ".jsonl", strlen(".jsonl"), 1);
 				}
 				if (str_compare_front(input_str, "/save")) {
-					auto s = ctx_t_save_to_file(ctx, ctx->sessionfile->data);
+					ctx_t_err_t s = ctx_t_save_to_file(ctx, ctx->sessionfile->data);
 					if (s == ctx_t_succeed)
 						fputs("DONE\n", stdout);
 					else {
@@ -206,7 +206,7 @@ int main() {
 #ifdef __linux
 			else if (str_compare_front(input_str, "/ls")) {
 				FILE* fp = popen("if [ ! \"$(pwd)\" = \"$HOME\" ];\
-then echo on $(pwd);ls $(pwd)/.shagent/sessions;fi;echo on $HOME; ls ~/.shagent/sessions;", "r");
+then echo --- on $(pwd);ls $(pwd)/.shagent/sessions;fi;echo --- on $HOME; ls ~/.shagent/sessions;", "r");
 				if (!fp) {
 					perror("popen");
 					return 1;
