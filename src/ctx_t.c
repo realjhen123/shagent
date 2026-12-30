@@ -200,3 +200,23 @@ ctx_t_err_t ctx_t_think_effect(ctx_t* ctx,const char* effect) {
 
 	return ctx_t_json_err;
 }
+ctx_t_err_t ctx_t_systemprompt(ctx_t* ctx, buffer* prompt){
+	ctx_t_err_t ret = ctx_t_succeed;
+	if (!prompt){
+		prompt = malloc(sizeof(buffer));
+		if (!prompt)
+			return ctx_t_malloc_err;
+		buffer_err_t t = buffer_init(&prompt,1024);
+		if (t != buffer_succeed){
+			ret = ctx_t_malloc_err;
+			goto err_cleanup;
+		}
+	}
+
+	buffer_append(prompt, "<skill>",strlen("<skill>"),1);
+	return ret;
+err_cleanup:
+	free(prompt);
+	prompt = NULL;
+	return ret;
+}

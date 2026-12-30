@@ -71,3 +71,7 @@ void buffer_debug_print(const char* msg, buffer* p,const char* file, int line) {
 	fprintf(stdout, "\n\nLEN:%zu\tCAP:%zu", p->len, p->cap);
 	fputs("\n========END=======", stdout);
 }
+
+buffer_err_t buffer_char(buffer* buf, const char* str){
+	return buffer_append(buf, str, strlen(str),1);
+}

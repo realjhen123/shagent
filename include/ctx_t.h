@@ -39,4 +39,5 @@ ctx_t_err_t ctx_t_save_to_file(ctx_t* ctx, const char* filepath);
 ctx_t_err_t ctx_t_analyze_from_file(ctx_t* ctx, const char* filepath);
 ctx_t_err_t ctx_t_toolrun(ctx_t* ctx);
 ctx_t_err_t ctx_t_think_effect(ctx_t* ctx, const char* effect);
+ctx_t_err_t ctx_t_systemprompt(ctx_t* ctx, buffer* prompt);
 #define CTX_GOTO_ERR(err_t, g_tag) do{ret = ctx_t_##err_t;goto g_tag;}while(0)
