@@ -35,7 +35,7 @@ target_link_libraries(ctx PUBLIC json-c::json-c net)
 
 add_library(ctx_t STATIC "src/ctx_t.c")
 target_include_directories(ctx_t PUBLIC ${PROJECT_SOURCE_DIR}/include)
-target_link_libraries(ctx_t PUBLIC json-c::json-c ctx)
+target_link_libraries(ctx_t PUBLIC json-c::json-c ctx skill)
 
 add_executable(shagent "src/main.c")
 target_include_directories(shagent PUBLIC ${PROJECT_SOURCE_DIR}/include)
