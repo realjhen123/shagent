@@ -112,6 +112,7 @@ skill_err_t skill_analyze_dir(skill_list_n_t* skills,const char* dirpath){
 						buffer_err_t e = buffer_init(&head->d->fullcontent, 1024);
 						if (e != buffer_succeed)
 								return skill_err_malloc;
+						buffer_append(head->d->dirpath, filerpath,strlen(filerpath), 1);
 						head->next = malloc(sizeof(skill_list_n_t));
 						end = head;
 						head = head->next;
