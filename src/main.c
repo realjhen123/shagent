@@ -273,6 +273,7 @@ int main() {
 							json_object_get_string(json_object_object_get(it,"role")),
 							json_object_get_string(json_object_object_get(it, "content")));
 				}
+				json_object_put(out);
 				continue;
 			}
 #ifdef __linux
