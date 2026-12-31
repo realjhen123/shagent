@@ -255,7 +255,9 @@ int main() {
 
 					const char* role = json_object_get_string(role_obj);
 					if (str_compare_front(role, "user")){
-						json_object_array_add(out, it);
+						json_object* new_obj = json_object_new_object();
+						json_object_deep_copy(it, &new_obj, NULL);
+						json_object_array_add(out, new_obj);
 						break;
 					}
 					else if (str_compare_front(role, "assistant")){
@@ -263,7 +265,9 @@ int main() {
 						if (json_object_get_type(content_obj) != json_type_string){
 							continue;
 						}
-						json_object_array_add(out, it);
+						json_object* new_obj = json_object_new_object();
+						json_object_deep_copy(it, &new_obj, NULL);
+						json_object_array_add(out, new_obj);
 					}
 				}
 				int outlen = json_object_array_length(out);
