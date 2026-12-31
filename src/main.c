@@ -363,6 +363,10 @@ then echo --- on $(pwd);ls $(pwd)/.shagent/sessions;fi;echo --- on $HOME; ls ~/.
 				return 0;
 			}
 		}
+#ifndef _WIN32
+		free(input_str);
+		input_str = NULL;
+#endif 
 	} while (true);
 #ifndef _WIN32
 		free(input_str);
