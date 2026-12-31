@@ -58,7 +58,13 @@ int main() {
 		".";
 #endif
 		char cwd[256];
+#ifdef __linux__
 		getcwd(cwd,sizeof(cwd));
+#elif defined(_WIN32)
+		_getcwd(cwd,sizeof(cwd));
+#else
+		cwd = ".";
+#endif
 		char skillpath_home[512], skillpath_local[512];
 		snprintf(skillpath_home, sizeof(skillpath_home),"%s/.skills", home);
 		snprintf(skillpath_local, sizeof(skillpath_local),"%s/.skills",cwd);
