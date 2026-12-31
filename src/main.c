@@ -82,12 +82,12 @@ int main() {
 	int ctx_n = 0;
 	int iswelcome = 1;
 	int hasCommand = 0;
-	do {
 #ifndef _WIN32
 		char* input_str = NULL;
 #else
 		char input_str[512];
 #endif
+	do {
 		if (ctx->res->hastoolcall == 0) {
 			if (!iswelcome && !hasCommand)
 				fputc('\n', stdout);
@@ -103,8 +103,8 @@ int main() {
 			fputc('\n', stdout);
 			fflush(stdout);
 			fgets(input_str, 256, stdin);
-#endif
 			input_str[strcspn(input_str, "\r\n")] = '\0';
+#endif
 			if (input_str[0] == '/' || input_str[0] == '!')
 				hasCommand = 1;
 			else
@@ -363,10 +363,10 @@ then echo --- on $(pwd);ls $(pwd)/.shagent/sessions;fi;echo --- on $HOME; ls ~/.
 				return 0;
 			}
 		}
+	} while (true);
 #ifndef _WIN32
 		free(input_str);
 #endif 
-	} while (true);
 	ctx_t_free(ctx);
 	return 0;
 }
