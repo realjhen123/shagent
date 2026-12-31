@@ -237,7 +237,7 @@ int main() {
 				}
 				continue;
 			}
-			else if (str_compare_front(input_str,"/latest") || str_compare_front(input_str,"/last")){
+			else if (str_compare_front(input_str,"/latest") || str_compare_front(input_str,"/last") || str_compare_front(input_str,"/up")){
 				json_object* messages = json_object_object_get(ctx->root, "messages");
 				if (json_object_get_type(messages) != json_type_array){
 					fputs("messages is not array", stderr);
