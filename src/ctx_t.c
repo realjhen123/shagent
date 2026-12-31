@@ -220,7 +220,7 @@ ctx_t_err_t ctx_t_systemprompt(ctx_t* ctx, buffer* prompt){
 			buffer_char(prompt,"</description>\n");
 			buffer_char(prompt,"\t<location>");
 			buffer_char(prompt, skill_head->d->dirpath->data);
-			buffer_char(prompt,"</location>");
+			buffer_char(prompt,"</location>\n");
 			buffer_char(prompt, "</skill>\n");
 		}
 		skill_head = skill_head->next;
