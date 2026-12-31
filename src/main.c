@@ -305,5 +305,6 @@ then echo --- on $(pwd);ls $(pwd)/.shagent/sessions;fi;echo --- on $HOME; ls ~/.
 			}
 		}
 	} while (true);
+	ctx_t_free(ctx);
 	return 0;
 }

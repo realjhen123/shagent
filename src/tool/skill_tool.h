@@ -19,6 +19,7 @@ void* tool_skill_exec(void* ctx, void* arg, void* userp) {
 		}
 		head = head->next;
 	}
+	json_object_put(command);
 	if (target){
 		return target->d->fullcontent->data;
 	}else{
