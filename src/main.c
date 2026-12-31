@@ -237,6 +237,44 @@ int main() {
 				}
 				continue;
 			}
+			else if (str_compare_front(input_str,"/latest") || str_compare_front(input_str,"/last")){
+				json_object* messages = json_object_object_get(ctx->root, "messages");
+				if (json_object_get_type(messages) != json_type_array){
+					fputs("messages is not array", stderr);
+					continue;
+				}
+				int len = json_object_array_length(messages);
+				json_object* out = json_object_new_array();
+				for (int i = len - 1;i >= 0;i--){
+					json_object* it = json_object_array_get_idx(messages, i);
+					json_object* role_obj = json_object_object_get(it, "role");
+					if (json_object_get_type(it) != json_type_string){
+						fputs("role is not string", stderr);
+						break;
+					}
+
+					const char* role = json_object_get_string(role_obj);
+					if (!strcmp(role, "user")){
+						json_object_array_add(out, it);
+						break;
+					}
+					else if (!strcmp(role, "assistant")){
+						json_object* content_obj = json_object_object_get(it, "content");
+						if (json_object_get_type(content_obj) != json_type_string)
+							continue;
+						
+						json_object_array_add(out, it);
+					}
+				}
+				int outlen = json_object_array_length(out);
+				for (int i = outlen - 1;i >= 0;i--){
+					json_object* it = json_object_array_get_idx(messages, i);
+					fprintf(stdout, "[role:%s]\n%s\n",
+							json_object_get_string(json_object_object_get(it,"role")),
+							json_object_get_string(json_object_object_get(it, "content")));
+				}
+				continue;
+			}
 #ifdef __linux
 			else if (str_compare_front(input_str, "/ls")) {
 				FILE* fp = popen("if [ ! \"$(pwd)\" = \"$HOME\" ];\
