@@ -5,6 +5,7 @@
 #include "tool.h"
 
 void* tool_skill_exec(void* ctx, void* arg, void* userp) {
+	(void)userp;
 	json_object* command = json_tokener_parse(((buffer*)arg)->data);
 	const char* skill_name = json_object_get_string(json_object_object_get(command, "name"));
 	ctx_t* c = ctx;
