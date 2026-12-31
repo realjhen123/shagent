@@ -248,7 +248,7 @@ int main() {
 				for (int i = len - 1;i >= 0;i--){
 					json_object* it = json_object_array_get_idx(messages, i);
 					json_object* role_obj = json_object_object_get(it, "role");
-					if (json_object_get_type(it) != json_type_string){
+					if (json_object_get_type(role_obj) != json_type_string){
 						fputs("role is not string", stderr);
 						break;
 					}
