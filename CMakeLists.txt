@@ -22,6 +22,9 @@ target_include_directories(fs PUBLIC ${PROJECT_SOURCE_DIR}/include)
 add_library(ui STATIC "src/ui.c")
 target_include_directories(ui PUBLIC ${PROJECT_SOURCE_DIR}/include)
 
+add_library(skill STATIC "src/skill.c")
+target_include_directories(skill PUBLIC ${PROJECT_SOURCE_DIR}/include)
+
 add_library(net STATIC "src/net.c")
 target_include_directories(net PUBLIC ${PROJECT_SOURCE_DIR}/include)
 target_link_libraries(net PUBLIC CURL::libcurl json-c::json-c buffer fs ui)
@@ -32,7 +35,7 @@ target_link_libraries(ctx PUBLIC json-c::json-c net)
 
 add_library(ctx_t STATIC "src/ctx_t.c")
 target_include_directories(ctx_t PUBLIC ${PROJECT_SOURCE_DIR}/include)
-target_link_libraries(ctx_t PUBLIC json-c::json-c ctx)
+target_link_libraries(ctx_t PUBLIC json-c::json-c ctx skill)
 
 add_executable(shagent "src/main.c")
 target_include_directories(shagent PUBLIC ${PROJECT_SOURCE_DIR}/include)
@@ -41,3 +44,7 @@ target_link_libraries(shagent PRIVATE ctx_t)
 add_executable(example_hello "example/example_hello.c")
 target_include_directories(example_hello PUBLIC ${PROJECT_SOURCE_DIR}/include)
 target_link_libraries(example_hello PRIVATE ctx_t)
+
+add_executable(skill_test "src/skill_test.c")
+target_include_directories(skill_test PUBLIC ${PROJECT_SOURCE_DIR}/include)
+target_link_libraries(skill_test PRIVATE ctx_t skill)

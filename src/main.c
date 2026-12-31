@@ -17,6 +17,7 @@
 #include "net.h"
 #include "tool.h"
 #include "tool/bash.h"
+#include "tool/skill_tool.h"
 #include "ctx_t.h"
 int main() {
 	if (0){
@@ -34,14 +35,47 @@ int main() {
 	system("stty iutf8");
 #endif
 	ctx_t* ctx = NULL;
-	ctx_t_err_t ctx_t_err = ctx_t_init(&ctx, 1, 1);
+	ctx_t_err_t ctx_t_err = ctx_t_init(&ctx, 2, 2);
 	if (ctx_t_err != ctx_t_succeed) {
 		fprintf(stdout, "[ERROR]ctx_t_err_t:%d\n%s %d", ctx_t_err, __FILE__, __LINE__);
 		return 0;
 	}
 	ctx_t_think_effect(ctx, "high");
 	ctx_t_reg_tool(ctx, tool_bash_reg);
+	ctx_t_reg_tool(ctx, tool_skill_reg);
 	buffer_init(&ctx->tool_buf[bash], 4096);
+	buffer_init(&ctx->tool_buf[skill],8);
+	ctx->skill = malloc(sizeof(skill_list_n_t));
+	ctx->skill->d = NULL;
+	ctx->skill->next = NULL;
+	{
+		char* home = 
+#ifdef __linux__
+			getenv("HOME");
+#elif defined(_WIN32)
+		getenv("USERPROFILE");
+#else
+		".";
+#endif
+		char cwd[256];
+#ifdef __linux__
+		getcwd(cwd,sizeof(cwd));
+#elif defined(_WIN32)
+		_getcwd(cwd,sizeof(cwd));
+#else
+		cwd = ".";
+#endif
+		char skillpath_home[512], skillpath_local[512];
+		snprintf(skillpath_home, sizeof(skillpath_home),"%s/.skills", home);
+		snprintf(skillpath_local, sizeof(skillpath_local),"%s/.skills",cwd);
+		skill_analyze_dir(ctx->skill, skillpath_home);
+		skill_analyze_dir(ctx->skill,skillpath_local);
+		buffer* systemprompt = NULL;
+		buffer_init(&systemprompt, 1024);
+		ctx_t_systemprompt(ctx, systemprompt);
+		ctx_append_messages(ctx->root, "system", systemprompt->data);
+		buffer_free(systemprompt);
+	}
 	int ctx_n = 0;
 	int iswelcome = 1;
 	int hasCommand = 0;
@@ -52,7 +86,7 @@ int main() {
 				fputc('\n', stdout);
 			fputc('>', stdout);
 			fflush(stdout);
-			
+
 			fgets(input_str, 256, stdin);
 			input_str[strcspn(input_str, "\r\n")] = '\0';
 			if (input_str[0] == '/' || input_str[0] == '!')
@@ -77,8 +111,8 @@ int main() {
 				break;
 			}
 			else if (str_compare_front(input_str, "/save") ||
-				str_compare_front(input_str, "/analyze") ||
-				str_compare_front(input_str, "/load")) {
+					str_compare_front(input_str, "/analyze") ||
+					str_compare_front(input_str, "/load")) {
 				int need_input = 0;
 				if (!ctx->sessionfile) {
 					buffer_err_t t = buffer_init(&ctx->sessionfile, 255);
@@ -129,9 +163,9 @@ int main() {
 #ifdef __linux__
 						getenv("HOME");
 #elif defined(_WIN32)
-						getenv("USERPROFILE");
+					getenv("USERPROFILE");
 #else
-						".";
+					".";
 #endif
 					;
 					if (in_savehome == '~')
@@ -173,7 +207,7 @@ int main() {
 				continue;
 			}
 			else if (str_compare_front(input_str, "/effect") ||
-				str_compare_front(input_str, "/think")) {
+					str_compare_front(input_str, "/think")) {
 				char* space = strchr(input_str, ' ');
 				int done = 1;
 				if (space) {

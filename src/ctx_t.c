@@ -7,6 +7,7 @@ ctx_t_err_t ctx_t_init(ctx_t** ctx_r, int tool_num, int buf_num) {
 		CTX_GOTO_ERR(malloc_err, err_clean_ctx);
 	ctx->sessionfile = NULL;
 	ctx->sessionname = NULL;
+	ctx->skill = NULL;
 
 	if (buf_num <= 0)
 		ctx->tool_buf = NULL;
@@ -53,7 +54,7 @@ ctx_t_err_t ctx_t_init(ctx_t** ctx_r, int tool_num, int buf_num) {
 	e |= buffer_init(&ctx->res->toolcall.para, 4096);
 	if (e)
 		CTX_GOTO_ERR(malloc_err, err_clean_res);
-	
+
 	ctx->sse->buf = NULL;
 	ctx->sse->buf_free = NULL;
 	ctx->sse->func = sse_parse;
@@ -92,6 +93,7 @@ ctx_t_err_t ctx_t_free(ctx_t* ctx) {
 	buffer_free(ctx->res->toolcall.para);
 	buffer_free(ctx->res->reasoning);
 	buffer_free(ctx->res->content);
+	skill_list_free(ctx->skill);
 	free(ctx->res->toolcall.callid);
 	free(ctx->res->ui_ctx);
 	free(ctx->res);
@@ -171,19 +173,19 @@ ctx_t_err_t ctx_t_toolrun(ctx_t* ctx) {
 		return ctx_t_toolrun_id_out_of_range;
 
 	char* tool_r = ctx->res->toollist[ctx->res->toolcall.id]
-		->run(ctx->res->toolcall.para, ctx->tool_buf[ctx->res->toolcall.id]);
+		->run(ctx, ctx->res->toolcall.para, ctx->tool_buf[ctx->res->toolcall.id]);
 
 	if (!tool_r)
 		return ctx_t_toolrun_run_func_is_null;
 
 	json_object* tp = ctx_make_tools_call(
-		ctx->res->toolcall.callid,
-		ctx->res->toollist[ctx->res->toolcall.id]->name,
-		ctx->res->toolcall.para->data
-	);
+			ctx->res->toolcall.callid,
+			ctx->res->toollist[ctx->res->toolcall.id]->name,
+			ctx->res->toolcall.para->data
+			);
 
 	int e = ctx_append_tools_call(ctx->root, ctx->res->reasoning->data
-		, tp);
+			, tp);
 	json_object_put(tp);
 
 	e = ctx_append_tool_result(ctx->root, ctx->res->toolcall.callid, tool_r);
@@ -197,4 +199,37 @@ ctx_t_err_t ctx_t_think_effect(ctx_t* ctx,const char* effect) {
 		return ctx_t_succeed;
 
 	return ctx_t_json_err;
+}
+ctx_t_err_t ctx_t_systemprompt(ctx_t* ctx, buffer* prompt){
+	ctx_t_err_t ret = ctx_t_succeed;
+	if (!prompt){
+		ret = ctx_t_nullptr;
+		goto err_cleanup;
+	}
+#ifdef __linux__
+	buffer_char(prompt, "<skills>\n");
+	skill_list_n_t* skill_head = ctx->skill;
+	while (skill_head){
+		if (skill_head->d){
+			buffer_char(prompt, "<skill>");
+			buffer_char(prompt,"\n\t<name>");
+			buffer_char(prompt, skill_head->d->name->data);
+			buffer_char(prompt,"</name>\n");
+			buffer_char(prompt,"\t<description>");
+			buffer_char(prompt, skill_head->d->des->data);
+			buffer_char(prompt,"</description>\n");
+			buffer_char(prompt,"\t<location>");
+			buffer_char(prompt, skill_head->d->dirpath->data);
+			buffer_char(prompt,"</location>");
+			buffer_char(prompt, "</skill>\n");
+		}
+		skill_head = skill_head->next;
+	}
+	buffer_char(prompt, "</skills>");
+#endif // __linux__
+	return ret;
+err_cleanup:
+	free(prompt);
+	prompt = NULL;
+	return ret;
 }
