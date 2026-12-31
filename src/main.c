@@ -10,6 +10,9 @@
 #include <json-c/json.h>
 #include <locale.h>
 #include <errno.h>
+#ifndef _WIN32
+#include <readline/readline.h>
+#endif
 
 #include "buffer.h"
 #include "fs.h"
@@ -80,14 +83,27 @@ int main() {
 	int iswelcome = 1;
 	int hasCommand = 0;
 	do {
+#ifndef _WIN32
+		char* input_str = NULL;
+#else
 		char input_str[512];
+#endif
 		if (ctx->res->hastoolcall == 0) {
 			if (!iswelcome && !hasCommand)
 				fputc('\n', stdout);
-			fputc('>', stdout);
+			if (ctx->sessionname){
+				if (ctx->sessionname->len > 0){
+					fputs(ctx->sessionname->data,stdout);
+					fputc(' ',stdout);
+				}
+			}
+#ifndef _WIN32
+			input_str = readline(">");
+#else
+			fputc('\n', stdout);
 			fflush(stdout);
-
 			fgets(input_str, 256, stdin);
+#endif
 			input_str[strcspn(input_str, "\r\n")] = '\0';
 			if (input_str[0] == '/' || input_str[0] == '!')
 				hasCommand = 1;
@@ -347,6 +363,9 @@ then echo --- on $(pwd);ls $(pwd)/.shagent/sessions;fi;echo --- on $HOME; ls ~/.
 				return 0;
 			}
 		}
+#ifndef _WIN32
+		free(input_str);
+#endif 
 	} while (true);
 	ctx_t_free(ctx);
 	return 0;
