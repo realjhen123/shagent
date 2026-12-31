@@ -173,7 +173,7 @@ ctx_t_err_t ctx_t_toolrun(ctx_t* ctx) {
 		return ctx_t_toolrun_id_out_of_range;
 
 	char* tool_r = ctx->res->toollist[ctx->res->toolcall.id]
-		->run(ctx->res->toolcall.para, ctx->tool_buf[ctx->res->toolcall.id]);
+		->run(ctx, ctx->res->toolcall.para, ctx->tool_buf[ctx->res->toolcall.id]);
 
 	if (!tool_r)
 		return ctx_t_toolrun_run_func_is_null;
