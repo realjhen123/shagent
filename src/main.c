@@ -45,6 +45,31 @@ int main() {
 	ctx_t_reg_tool(ctx, tool_skill_reg);
 	buffer_init(&ctx->tool_buf[bash], 4096);
 	buffer_init(&ctx->tool_buf[skill],8);
+	ctx->skill = malloc(sizeof(skill_list_n_t));
+	ctx->skill->d = NULL;
+	ctx->skill->next = NULL;
+	{
+		char* home = 
+#ifdef __linux__
+			getenv("HOME");
+#elif defined(_WIN32)
+		getenv("USERPROFILE");
+#else
+		".";
+#endif
+		char cwd[256];
+		getcwd(cwd,sizeof(cwd));
+		char skillpath_home[512], skillpath_local[512];
+		snprintf(skillpath_home, sizeof(skillpath_home),"%s/.skills", home);
+		snprintf(skillpath_local, sizeof(skillpath_local),"%s/.skills",cwd);
+		skill_analyze_dir(ctx->skill, skillpath_home);
+		skill_analyze_dir(ctx->skill,skillpath_local);
+		buffer* systemprompt = NULL;
+		buffer_init(&systemprompt, 1024);
+		ctx_t_systemprompt(ctx, systemprompt);
+		ctx_append_messages(ctx->root, "system", systemprompt->data);
+		buffer_free(systemprompt);
+	}
 	int ctx_n = 0;
 	int iswelcome = 1;
 	int hasCommand = 0;

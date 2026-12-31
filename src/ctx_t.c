@@ -207,11 +207,12 @@ ctx_t_err_t ctx_t_systemprompt(ctx_t* ctx, buffer* prompt){
 		goto err_cleanup;
 	}
 #ifdef __linux__
-	buffer_char(prompt, "<skill>\n");
+	buffer_char(prompt, "<skills>\n");
 	skill_list_n_t* skill_head = ctx->skill;
 	while (skill_head){
 		if (skill_head->d){
-			buffer_char(prompt,"\t<name>");
+			buffer_char(prompt, "<skill>");
+			buffer_char(prompt,"\n\t<name>");
 			buffer_char(prompt, skill_head->d->name->data);
 			buffer_char(prompt,"</name>\n");
 			buffer_char(prompt,"\t<description>");
@@ -220,10 +221,11 @@ ctx_t_err_t ctx_t_systemprompt(ctx_t* ctx, buffer* prompt){
 			buffer_char(prompt,"\t<location>");
 			buffer_char(prompt, skill_head->d->dirpath->data);
 			buffer_char(prompt,"</location>");
+			buffer_char(prompt, "</skill>\n");
 		}
 		skill_head = skill_head->next;
 	}
-	buffer_char(prompt, "\n</skill>");
+	buffer_char(prompt, "</skills>");
 #endif // __linux__
 	return ret;
 err_cleanup:

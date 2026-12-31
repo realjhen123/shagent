@@ -99,6 +99,13 @@ skill_err_t skill_analyze_dir(skill_list_n_t* skills,const char* dirpath){
 
 		skill_list_n_t* head = skills;
 		skill_list_n_t* end = skills;
+
+		while (head){
+				if (head->next)
+						head = head->next;
+				else 
+						break;
+		}
 		while ((entry = readdir(dir)) != NULL){
 				if (!head->d){
 						head->next = NULL;
@@ -110,7 +117,7 @@ skill_err_t skill_analyze_dir(skill_list_n_t* skills,const char* dirpath){
 				snprintf(filerpath, sizeof(filerpath), "%s/%s/SKILL.md", dirpath, entry->d_name);
 				skill_err_t t = skill_analyze_from_file(head->d, filerpath);
 				if (t == skill_succeed){
-						buffer_append(head->d->dirpath, filerpath,strlen(filerpath), 1);
+						buffer_append(head->d->dirpath, filerpath,strlen(filerpath) - strlen("SKILL.md"), 1);
 						head->next = malloc(sizeof(skill_list_n_t));
 						end = head;
 						head = head->next;
