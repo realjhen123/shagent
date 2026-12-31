@@ -254,22 +254,22 @@ int main() {
 					}
 
 					const char* role = json_object_get_string(role_obj);
-					if (!strcmp(role, "user")){
+					if (str_compare_front(role, "user")){
 						json_object_array_add(out, it);
 						break;
 					}
-					else if (!strcmp(role, "assistant")){
+					else if (str_compare_front(role, "assistant")){
 						json_object* content_obj = json_object_object_get(it, "content");
-						if (json_object_get_type(content_obj) != json_type_string)
+						if (json_object_get_type(content_obj) != json_type_string){
 							continue;
-						
+						}
 						json_object_array_add(out, it);
 					}
 				}
 				int outlen = json_object_array_length(out);
 				for (int i = outlen - 1;i >= 0;i--){
-					json_object* it = json_object_array_get_idx(messages, i);
-					fprintf(stdout, "[role:%s]\n%s\n",
+					json_object* it = json_object_array_get_idx(out, i);
+					fprintf(stdout, " --- [role:%s]\n%s\n",
 							json_object_get_string(json_object_object_get(it,"role")),
 							json_object_get_string(json_object_object_get(it, "content")));
 				}
