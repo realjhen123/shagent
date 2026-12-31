@@ -126,6 +126,7 @@ void* tool_bash_exec(void* ctx, void* arg,void* buf) {
 		buffer_append(buf, "\n\ntimeout", strlen("\n\ntimeout"), 1);
 	else
 		buffer_append(buf, "", 0, 1);
+	json_object_put(command);
 #endif // __linux__
 	return ((buffer*)buf)->data;
 #endif // DEV_MODE

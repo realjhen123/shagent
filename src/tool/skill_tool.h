@@ -39,8 +39,9 @@ tool_t* tool_skill_reg() {
 \"function\":{\
 \"name\": \"skill\",\
 \"description\": \"\
-Load the full content of a skill advertised in the system prompt so you can follow its instructions.\\n\
-Each skill is listed with <name>, <description> and <location>.\\n\
+Load the full content of a skill advertised in the system prompt so you can follow its instructions.\n\
+Load one skill each function call.\n\
+Each skill is listed with <name>, <description> and <location>.\n\
 Pass the skill 'name' shown in <name>.\
 \",\"parameters\":{\
 \"type\":\"object\",\
