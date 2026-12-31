@@ -352,7 +352,8 @@ then echo --- on $(pwd);ls $(pwd)/.shagent/sessions;fi;echo --- on $HOME; ls ~/.
 			return 0;
 		}
 		chat(ctx->root, ctx->sse);
-		ctx_n = ctx_calc_n(ctx->res->usage);
+		size_t ctx_ntmp = ctx_calc_n(ctx->res->usage);
+		if (ctx_ntmp != 0) ctx_n = ctx_ntmp;
 		ctx->res->done_reasoning = 0;
 		if (ctx->res->hastoolcall == 1) {
 			ctx_t_toolrun(ctx);
@@ -363,6 +364,40 @@ then echo --- on $(pwd);ls $(pwd)/.shagent/sessions;fi;echo --- on $HOME; ls ~/.
 				return 0;
 			}
 		}
+//#define AUTO_COMPRESS
+#ifdef AUTO_COMPRESS
+#define AUTO_COMPRESS_P 0.8
+#define CTX_MAX 8192
+		if (ctx_n >= (int)(CTX_MAX * AUTO_COMPRESS_P)){
+			ctx_t_reset_before_work(ctx);
+			ctx_append_messages(ctx->root, "system", "\
+Compress the conversation into a concise context summary.\n\
+\n\
+Preserve:\n\
+- User requirements and preferences\n\
+- Important decisions and conclusions\n\
+- Current task and progress\n\
+- Technical details, variable names and code constraints\n\
+- Unresolved issues and next steps\n\
+\n\
+Do not repeat system instructions.\n\
+Do not invent information.\n\
+Output only the compressed context.\n\
+");
+			chat(ctx->root, ctx->sse);
+			char* _content = strdup(ctx->res->content->data);
+			char* _system_content = strdup(json_object_get_string(json_object_object_get(
+					json_object_array_get_idx(
+						json_object_object_get(ctx->root, "messages"), 0),"content")));
+
+			json_object_object_add(ctx->root, "messages", json_object_new_array());
+			ctx_append_messages(ctx->root, "system", _system_content);
+			ctx_append_messages(ctx->root, "system", _content);
+			
+			free(_content);
+			free(_system_content);
+		}
+#endif
 #ifndef _WIN32
 		free(input_str);
 		input_str = NULL;
