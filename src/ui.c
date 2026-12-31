@@ -2,6 +2,7 @@
 #include <stdio.h>
 #include <string.h>
 int ui_print_token_md(ui_ctx_t* ui, const char* s, enum ui_llm_ctx_t response_t) {
+	(void)ui;
 	switch (response_t) {
 	case content:
 		;/*

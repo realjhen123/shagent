@@ -2,15 +2,16 @@
 #include "buffer.h"
 #include <json-c/json.h>
 typedef enum tool_name_id {
-	bash
+	bash,
+	skill
 }tool_name_id;
 
 typedef struct tool_t {
 	json_object* tool;
 	tool_name_id id;
 	char* name;
-	//arg, userp
-	void* (*run)(void*, void*);
+	//ctx, arg, userp
+	void* (*run)(void*, void*, void*);
 }tool_t;
 
 typedef struct tool_call_t {
