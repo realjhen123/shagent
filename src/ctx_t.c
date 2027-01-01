@@ -206,6 +206,8 @@ ctx_t_err_t ctx_t_systemprompt(ctx_t* ctx, buffer* prompt){
 		ret = ctx_t_nullptr;
 		goto err_cleanup;
 	}
+	buffer_char(prompt, "You are a helpful assistant.\n\
+for any tool call, **MUST** make sure only one json on parameter.\n");
 #ifdef __linux__
 	buffer_char(prompt, "<skills>\n");
 	skill_list_n_t* skill_head = ctx->skill;
