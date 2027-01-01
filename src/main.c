@@ -367,7 +367,7 @@ then echo --- on $(pwd);ls $(pwd)/.shagent/sessions;fi;echo --- on $HOME; ls ~/.
 //#define AUTO_COMPRESS
 #ifdef AUTO_COMPRESS
 #define AUTO_COMPRESS_P 0.8
-#define CTX_MAX 250000
+#define CTX_MAX 260000
 //#define CTX_MAX 4096
 		if (ctx_n >= (int)(CTX_MAX * AUTO_COMPRESS_P)){
 			int hastoolcall_tag = ctx->res->hastoolcall;
@@ -377,7 +377,10 @@ then echo --- on $(pwd);ls $(pwd)/.shagent/sessions;fi;echo --- on $HOME; ls ~/.
 			if (json_object_get_type(messages) == json_type_array){
 				int len = json_object_array_length(messages);
 				int addnext = 0;
-				for (int i = (int)len * 0.2 + 1;i <= len - 1;i++){
+				int forsize = 0;
+				if (len <= 10)forsize = 0;
+				else forsize = len - 10;
+				for (int i = forsize;i <= len - 1;i++){
 					json_object* it = json_object_array_get_idx(messages, i);
 					json_object* new_message =NULL;
 					if (addnext)
