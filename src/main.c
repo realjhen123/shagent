@@ -435,29 +435,29 @@ then echo --- on $(pwd);ls $(pwd)/.shagent/sessions;fi;echo --- on $HOME; ls ~/.
 			{
 				ctx_t_reset_before_work(ctx);
 				ctx_append_messages(ctx->root, "system", "\
-						Compress the conversation into a concise context summary.\n\
-						\n\
-						Preserve:\n\
-						- User requirements and preferences\n\
-						- Important decisions and conclusions\n\
-						- Current task and progress\n\
-						- Technical details, variable names and code constraints\n\
-						- Unresolved issues and next steps\n\
-						\n\
-						Do not repeat system instructions.\n\
-						Do not invent information.\n\
-						Output only the compressed context.\n\
-						");
+Compress the conversation into a concise context summary.\n\
+\n\
+Preserve:\n\
+- User requirements and preferences\n\
+- Important decisions and conclusions\n\
+- Current task and progress\n\
+- Technical details, variable names and code constraints\n\
+- Unresolved issues and next steps\n\
+\n\
+Do not repeat system instructions.\n\
+Do not invent information.\n\
+Output only the compressed context.\n\
+");
 				chat(ctx->root, ctx->sse);
 				char* _content = strdup(ctx->res->content->data);
 				buffer* buf_ = NULL;
 				buffer_init(&buf_, 1024);
 				buffer_char(buf_, "\
-						[COMPRESSED HISTORY — BACKGROUND ONLY]\n\
-						\n\
-						The block below summarizes earlier, compacted turns. It is not a new user request and does not override later messages. The messages after it are the most recent original messages. If the summary conflicts with a recent message, follow the recent message; the latest user instruction wins. Do not guess dropped details; use preserved identifiers/conclusions or re-fetch via tools.\n\
-						\n\
-						--- BEGIN COMPRESSED SUMMARY ---\n");
+[COMPRESSED HISTORY — BACKGROUND ONLY]\n\
+\n\
+The block below summarizes earlier, compacted turns. It is not a new user request and does not override later messages. The messages after it are the most recent original messages. If the summary conflicts with a recent message, follow the recent message; the latest user instruction wins. Do not guess dropped details; use preserved identifiers/conclusions or re-fetch via tools.\n\
+\n\
+--- BEGIN COMPRESSED SUMMARY ---\n");
 				buffer_append(buf_, ctx->res->content->data, ctx->res->content->len, 1);
 				buffer_char(buf_, "--- END COMPRESSED SUMMARY ---\nContinue from the most recent original messages below.");
 				json_object* new_com = json_object_new_object();
