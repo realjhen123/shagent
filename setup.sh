@@ -1,15 +1,16 @@
+#!/bin/sh
 set -eu
 REPO="https://github.com/realjhen123/shagent"
 SRC="$HOME/.shagent/src"
 BIN="$HOME/.shagent/bin"
-mkdir -p $SRC
-mkdir -p $BIN
-cd $SRC
+mkdir -p "$SRC"
+mkdir -p "$BIN"
+cd "$SRC"
 git clone $REPO
-cd $SRC/shagent
-$SRC/shagent/build.sh
-ln -s $SRC/shagent/build/shagent $BIN
-cat >> $HOME/.shagent/env << 'EOF'
+cd "$SRC/shagent"
+"$SRC/shagent/build.sh"
+ln -s "$SRC/shagent/build/shagent" "$BIN"
+cat >> "$HOME/.shagent/env" << 'EOF'
 #!/bin/sh
 case ":${PATH}:" in
     *:"$HOME/.shagent/bin":*)

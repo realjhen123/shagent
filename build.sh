@@ -1,3 +1,4 @@
+#!/bin/sh
 set -eu
 project=$(dirname $(realpath -- "$0"))
 if [[ ! -e "$project/include/config.h" ]]; then
