@@ -117,6 +117,11 @@ ctx_t_err_t ctx_t_reset_before_work(ctx_t* ctx) {
 	ctx->res->hastoolcall = 0;
 	ctx->res->toolcall.id = -1;
 	free(ctx->res->toolcall.callid);
+	for (size_t i=0;i<ctx->res->max_tool_num;i++){
+		if (ctx->tool_buf[i]){
+			ctx->tool_buf[i]->len = 0;
+		}
+	}
 	ctx->res->toolcall.callid = NULL;
 	return ctx_t_succeed;
 }
