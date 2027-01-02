@@ -444,6 +444,8 @@ Preserve:\n\
 - Technical details, variable names and code constraints\n\
 - Unresolved issues and next steps\n\
 \n\
+MUST:\n\
+Repeat user's need wants and required.\n\
 Do not repeat system instructions.\n\
 Do not invent information.\n\
 Output only the compressed context.\n\
