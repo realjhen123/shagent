@@ -15,3 +15,6 @@
 #define LLM_MODEL ""
 #endif
 #define DEV_MODE
+//#define AUTO_COMPRESS
+#define CTX_MAX 65535
+#define AUTO_COMPRESS_P 0.8

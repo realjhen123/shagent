@@ -366,11 +366,13 @@ then echo --- on $(pwd);ls $(pwd)/.shagent/sessions;fi;echo --- on $HOME; ls ~/.
 		}
 //#define AUTO_COMPRESS
 #ifdef AUTO_COMPRESS
+#ifndef AUTO_COMPRESS_P
 #define AUTO_COMPRESS_P 0.8
+#endif
+#ifndef CTX_MAX
 #define CTX_MAX 260000
-//#define CTX_MAX 4096
+#endif
 		if (ctx_n >= (int)(CTX_MAX * AUTO_COMPRESS_P)){
-			int hastoolcall_tag = ctx->res->hastoolcall;
 			json_object* messages = json_object_object_get(ctx->root, "messages");
 			json_object* new_messages = json_object_new_array();
 			json_object* systemprompt = NULL;
@@ -471,7 +473,7 @@ The block below summarizes earlier, compacted turns. It is not a new user reques
 			}
 			json_object_array_insert_idx(new_messages, 0, systemprompt);
 			json_object_object_add(ctx->root, "messages", new_messages);
-			ctx->res->hastoolcall = hastoolcall_tag;
+			ctx->res->hastoolcall = 1;
 		}
 #endif
 #ifndef _WIN32
