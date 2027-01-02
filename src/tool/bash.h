@@ -114,6 +114,8 @@ int run_cmd_to_buffer(const char* cmd, int timeout_ms, buffer* buf,
 #endif
 void* tool_bash_exec(void* ctx, void* arg,void* buf) {
 	(void)ctx;
+	(void)arg;
+	(void)buf;
 #ifdef DEV_MODE
 	return "you aren't have bash, here DEV_MODE";
 #else
