@@ -367,10 +367,74 @@ then echo --- on $(pwd);ls $(pwd)/.shagent/sessions;fi;echo --- on $HOME; ls ~/.
 //#define AUTO_COMPRESS
 #ifdef AUTO_COMPRESS
 #define AUTO_COMPRESS_P 0.8
-#define CTX_MAX 8192
+#define CTX_MAX 260000
+//#define CTX_MAX 4096
 		if (ctx_n >= (int)(CTX_MAX * AUTO_COMPRESS_P)){
-			ctx_t_reset_before_work(ctx);
-			ctx_append_messages(ctx->root, "system", "\
+			int hastoolcall_tag = ctx->res->hastoolcall;
+			json_object* messages = json_object_object_get(ctx->root, "messages");
+			json_object* new_messages = json_object_new_array();
+			json_object* systemprompt = NULL;
+			if (json_object_get_type(messages) == json_type_array){
+				int len = json_object_array_length(messages);
+				int addnext = 0;
+				int forsize = 0;
+				if (len <= 10)forsize = 0;
+				else forsize = len - 10;
+				for (int i = forsize;i <= len - 1;i++){
+					json_object* it = json_object_array_get_idx(messages, i);
+					json_object* new_message =NULL;
+					if (addnext)
+						continue;
+					const char* role = json_object_get_string(json_object_object_get(it, "role"));
+					
+					if (!strcmp(role, "assistant")){
+						json_object* content_obj = json_object_object_get(it, "content");
+						if (json_object_get_type(content_obj) == json_type_null){
+							json_object* toolcall_obj = json_object_object_get(it, "tool_calls");
+							const char* name = json_object_get_string(json_object_object_get(json_object_object_get(json_object_array_get_idx(toolcall_obj, 0), "function"), "name"));
+							if (!strcmp(name, "skill")){
+								addnext = 1;
+								continue;
+							}
+						}
+					}
+					json_object_deep_copy(it, &new_message, NULL);
+					json_object_array_add(new_messages, new_message);
+				}
+				addnext = 0;
+				for (int i = 0;i <= len - 1;i++){
+					json_object* it = json_object_array_get_idx(messages, i);
+					json_object* new_message =NULL;
+					const char* role = json_object_get_string(json_object_object_get(it, "role"));
+
+					if (addnext){
+						json_object_deep_copy(it, &new_message, NULL);
+						json_object_array_insert_idx(new_messages, 1, new_message);
+						addnext = 0;
+						continue;
+					}
+					if (!strcmp(role, "assistant")){
+						json_object* content_obj = json_object_object_get(it, "content");
+						if (json_object_get_type(content_obj) == json_type_string){
+							json_object_deep_copy(it, &new_message, NULL);
+						}
+						else {
+							json_object* toolcall_obj = json_object_object_get(it, "tool_calls");
+							const char* name = json_object_get_string(json_object_object_get(json_object_object_get(json_object_array_get_idx(toolcall_obj, 0), "function"), "name"));
+							if (!strcmp(name, "skill")){
+								json_object_deep_copy(it, &new_message, NULL);
+								json_object_array_insert_idx(new_messages, 0, new_message);
+								addnext = 1;
+							}
+						}
+					}else if (!strcmp(role, "system")){
+						json_object_deep_copy(it, &systemprompt, NULL);
+					}
+				}
+			}
+			{
+				ctx_t_reset_before_work(ctx);
+				ctx_append_messages(ctx->root, "system", "\
 Compress the conversation into a concise context summary.\n\
 \n\
 Preserve:\n\
@@ -380,22 +444,34 @@ Preserve:\n\
 - Technical details, variable names and code constraints\n\
 - Unresolved issues and next steps\n\
 \n\
+MUST:\n\
+Repeat user's need wants and required.\n\
 Do not repeat system instructions.\n\
 Do not invent information.\n\
 Output only the compressed context.\n\
 ");
-			chat(ctx->root, ctx->sse);
-			char* _content = strdup(ctx->res->content->data);
-			char* _system_content = strdup(json_object_get_string(json_object_object_get(
-					json_object_array_get_idx(
-						json_object_object_get(ctx->root, "messages"), 0),"content")));
-
-			json_object_object_add(ctx->root, "messages", json_object_new_array());
-			ctx_append_messages(ctx->root, "system", _system_content);
-			ctx_append_messages(ctx->root, "system", _content);
-			
-			free(_content);
-			free(_system_content);
+				chat(ctx->root, ctx->sse);
+				char* _content = strdup(ctx->res->content->data);
+				buffer* buf_ = NULL;
+				buffer_init(&buf_, 1024);
+				buffer_char(buf_, "\
+[COMPRESSED HISTORY — BACKGROUND ONLY]\n\
+\n\
+The block below summarizes earlier, compacted turns. It is not a new user request and does not override later messages. The messages after it are the most recent original messages. If the summary conflicts with a recent message, follow the recent message; the latest user instruction wins. Do not guess dropped details; use preserved identifiers/conclusions or re-fetch via tools.\n\
+\n\
+--- BEGIN COMPRESSED SUMMARY ---\n");
+				buffer_append(buf_, ctx->res->content->data, ctx->res->content->len, 1);
+				buffer_char(buf_, "--- END COMPRESSED SUMMARY ---\nContinue from the most recent original messages below.");
+				json_object* new_com = json_object_new_object();
+				json_object_object_add(new_com, "role", json_object_new_string("system"));
+				json_object_object_add(new_com, "content", json_object_new_string(buf_->data));
+				json_object_array_insert_idx(new_messages, 0, new_com);
+				buffer_free(buf_);
+				free(_content);
+			}
+			json_object_array_insert_idx(new_messages, 0, systemprompt);
+			json_object_object_add(ctx->root, "messages", new_messages);
+			ctx->res->hastoolcall = hastoolcall_tag;
 		}
 #endif
 #ifndef _WIN32
@@ -404,7 +480,7 @@ Output only the compressed context.\n\
 #endif 
 	} while (true);
 #ifndef _WIN32
-		free(input_str);
+	free(input_str);
 #endif 
 	ctx_t_free(ctx);
 	return 0;
